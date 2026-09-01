@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eap
+      POSTGRES_PASSWORD: eap
+      POSTGRES_DB: eap
+    ports:
+      - "5432:5432"
+    volumes:
+      - eap_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eap -d eap"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile
+    image: enterprise-ai-platform-backend:local
+    ports:
+      - "8001:8000"
+    environment:
+      CLAUDE_CLIENT_MODE: mock
+      LOG_LEVEL: INFO
+      CORS_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
+      AUTH_PROVIDER_MODE: local
+      DATABASE_URL: postgresql+psycopg://eap:eap@postgres:5432/eap
+      JWT_SECRET: dev-only-change-me-phase2-secret-key!!
+      JWT_ACCESS_TTL_MINUTES: "60"
+      JWT_REFRESH_TTL_DAYS: "7"
+      RECON_WATCH_ENABLED: "true"
+      RECON_INCOMING_DIR: /app/data/reconciliation/incoming
+      RECON_OUTPUT_DIR: /app/data/reconciliation/output
+    volumes:
+      # Drop RA source exports into ./data/reconciliation/incoming on the host;
+      # generated CASHOUT_RECON workbooks land in ./data/reconciliation/output.
+      - ../../data/reconciliation:/app/data/reconciliation
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  eap_pgdata:

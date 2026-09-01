@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: eap
+          POSTGRES_PASSWORD: eap
+          POSTGRES_DB: eap
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eap -d eap"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://eap:eap@localhost:5432/eap
+      JWT_SECRET: ci-test-secret-must-be-at-least-32b
+      AUTH_PROVIDER_MODE: local
+      CLAUDE_CLIENT_MODE: mock
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --group dev
+
+      - name: Lint
+        run: |
+          uv run ruff check app tests
+          uv run ruff format --check app tests
+
+      - name: Migrate
+        run: uv run alembic upgrade head
+
+      - name: Test
+        run: uv run pytest tests/ -v

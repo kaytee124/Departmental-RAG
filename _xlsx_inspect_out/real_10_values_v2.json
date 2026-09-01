@@ -1,0 +1,307 @@
+{
+  "path": "c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\tests\\fixtures\\reconciliation\\CASHOUT RECON 10.08.2026.xlsx",
+  "data_only": true,
+  "active": "Interpush",
+  "sheetnames": [
+    "Interpay",
+    "Interpush",
+    "EP Remit",
+    "GHIPSS",
+    "TCS",
+    "AR",
+    "ACCESS",
+    "EP Voda- cashout ",
+    "Reconciliation ",
+    "SUMMARY",
+    "Sheet1",
+    "Sheet2",
+    "Sheet3"
+  ],
+  "index": [
+    {
+      "i": 0,
+      "name": "Interpay",
+      "name_repr": "'Interpay'",
+      "state": "visible",
+      "max_row": 36732,
+      "max_col": 41,
+      "tabColor": null,
+      "codeName": "Sheet1",
+      "freeze": null,
+      "auto_filter": "A1:AO9451",
+      "merged": []
+    },
+    {
+      "i": 1,
+      "name": "Interpush",
+      "name_repr": "'Interpush'",
+      "state": "visible",
+      "max_row": 304,
+      "max_col": 55,
+      "tabColor": null,
+      "codeName": "Sheet2",
+      "freeze": null,
+      "auto_filter": "A1:BC1",
+      "merged": []
+    },
+    {
+      "i": 2,
+      "name": "EP Remit",
+      "name_repr": "'EP Remit'",
+      "state": "visible",
+      "max_row": 16,
+      "max_col": 54,
+      "tabColor": null,
+      "codeName": "Sheet3",
+      "freeze": null,
+      "auto_filter": "A1:BB1",
+      "merged": []
+    },
+    {
+      "i": 3,
+      "name": "GHIPSS",
+      "name_repr": "'GHIPSS'",
+      "state": "visible",
+      "max_row": 9030,
+      "max_col": 9,
+      "tabColor": null,
+      "codeName": "Sheet4",
+      "freeze": null,
+      "auto_filter": "A1:I9030",
+      "merged": []
+    },
+    {
+      "i": 4,
+      "name": "TCS",
+      "name_repr": "'TCS'",
+      "state": "visible",
+      "max_row": 24,
+      "max_col": 12,
+      "tabColor": null,
+      "codeName": "Sheet5",
+      "freeze": null,
+      "auto_filter": "A1:L1",
+      "merged": []
+    },
+    {
+      "i": 5,
+      "name": "AR",
+      "name_repr": "'AR'",
+      "state": "visible",
+      "max_row": 16,
+      "max_col": 16,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": "A1:P1",
+      "merged": []
+    },
+    {
+      "i": 6,
+      "name": "ACCESS",
+      "name_repr": "'ACCESS'",
+      "state": "visible",
+      "max_row": 34,
+      "max_col": 16,
+      "tabColor": null,
+      "codeName": "Sheet6",
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 7,
+      "name": "EP Voda- cashout ",
+      "name_repr": "'EP Voda- cashout '",
+      "state": "visible",
+      "max_row": 4599,
+      "max_col": 15,
+      "tabColor": null,
+      "codeName": "Sheet7",
+      "freeze": null,
+      "auto_filter": "A1:O1",
+      "merged": []
+    },
+    {
+      "i": 8,
+      "name": "Reconciliation ",
+      "name_repr": "'Reconciliation '",
+      "state": "visible",
+      "max_row": 63,
+      "max_col": 41,
+      "tabColor": {
+        "type": "rgb",
+        "rgb": "FFFFFF00",
+        "theme": "Values must be of type <class 'int'>",
+        "tint": 0.0,
+        "indexed": "Values must be of type <class 'int'>",
+        "auto": "Values must be of type <class 'bool'>"
+      },
+      "codeName": "Sheet8",
+      "freeze": null,
+      "auto_filter": null,
+      "merged": [
+        "B2:E2"
+      ]
+    },
+    {
+      "i": 9,
+      "name": "SUMMARY",
+      "name_repr": "'SUMMARY'",
+      "state": "hidden",
+      "max_row": 37,
+      "max_col": 10,
+      "tabColor": null,
+      "codeName": "Sheet9",
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 10,
+      "name": "Sheet1",
+      "name_repr": "'Sheet1'",
+      "state": "visible",
+      "max_row": 26,
+      "max_col": 16,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 11,
+      "name": "Sheet2",
+      "name_repr": "'Sheet2'",
+      "state": "visible",
+      "max_row": 7,
+      "max_col": 12,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 12,
+      "name": "Sheet3",
+      "name_repr": "'Sheet3'",
+      "state": "visible",
+      "max_row": 1,
+      "max_col": 1,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    }
+  ],
+  "SHEET::'ACCESS'": {
+    "error": "Traceback (most recent call last):\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 360, in inspect\n    out[key] = dump_named_sheet(ws, max_rows=max_rows, max_cols=max_cols)\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 294, in dump_named_sheet\n    \"print\": print_setup(ws),\n             ~~~~~~~~~~~^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 234, in print_setup\n    \"fitToPage\": ps.fitToPage,\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 98, in fitToPage\n    return self.sheet_properties.fitToPage\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 93, in sheet_properties\n    return self._parent.sheet_properties.pageSetUpPr\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'sheet_properties'\n"
+  },
+  "SHEET::'Reconciliation '": {
+    "error": "Traceback (most recent call last):\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 360, in inspect\n    out[key] = dump_named_sheet(ws, max_rows=max_rows, max_cols=max_cols)\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 294, in dump_named_sheet\n    \"print\": print_setup(ws),\n             ~~~~~~~~~~~^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 234, in print_setup\n    \"fitToPage\": ps.fitToPage,\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 98, in fitToPage\n    return self.sheet_properties.fitToPage\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 93, in sheet_properties\n    return self._parent.sheet_properties.pageSetUpPr\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'sheet_properties'\n"
+  },
+  "SHEET::'SUMMARY'": {
+    "error": "Traceback (most recent call last):\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 360, in inspect\n    out[key] = dump_named_sheet(ws, max_rows=max_rows, max_cols=max_cols)\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 294, in dump_named_sheet\n    \"print\": print_setup(ws),\n             ~~~~~~~~~~~^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 234, in print_setup\n    \"fitToPage\": ps.fitToPage,\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 98, in fitToPage\n    return self.sheet_properties.fitToPage\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 93, in sheet_properties\n    return self._parent.sheet_properties.pageSetUpPr\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'sheet_properties'\n"
+  },
+  "SHEET::'Sheet1'": {
+    "error": "Traceback (most recent call last):\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 360, in inspect\n    out[key] = dump_named_sheet(ws, max_rows=max_rows, max_cols=max_cols)\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 294, in dump_named_sheet\n    \"print\": print_setup(ws),\n             ~~~~~~~~~~~^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 234, in print_setup\n    \"fitToPage\": ps.fitToPage,\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 98, in fitToPage\n    return self.sheet_properties.fitToPage\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 93, in sheet_properties\n    return self._parent.sheet_properties.pageSetUpPr\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'sheet_properties'\n"
+  },
+  "SHEET::'Sheet2'": {
+    "error": "Traceback (most recent call last):\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 360, in inspect\n    out[key] = dump_named_sheet(ws, max_rows=max_rows, max_cols=max_cols)\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 294, in dump_named_sheet\n    \"print\": print_setup(ws),\n             ~~~~~~~~~~~^^^^\n  File \"c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\_inspect_xlsx_presentation.py\", line 234, in print_setup\n    \"fitToPage\": ps.fitToPage,\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 98, in fitToPage\n    return self.sheet_properties.fitToPage\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ktpro\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\openpyxl\\worksheet\\page.py\", line 93, in sheet_properties\n    return self._parent.sheet_properties.pageSetUpPr\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'sheet_properties'\n"
+  },
+  "SHEET::'Sheet3'": {
+    "title": "Sheet3",
+    "title_repr": "'Sheet3'",
+    "state": "visible",
+    "max_row": 1,
+    "max_col": 1,
+    "merged": [],
+    "column_widths": {},
+    "row_heights": {},
+    "print": {
+      "freeze_panes": null,
+      "print_title_rows": null,
+      "print_title_cols": null,
+      "print_area": "",
+      "page_setup": {
+        "orientation": null,
+        "paperSize": null,
+        "fitToPage": null,
+        "fitToWidth": null,
+        "fitToHeight": null,
+        "scale": null
+      },
+      "margins": {
+        "left": 0.7,
+        "right": 0.7,
+        "top": 0.75,
+        "bottom": 0.75,
+        "header": 0.3,
+        "footer": 0.3
+      },
+      "print_options": {
+        "horizontalCentered": null,
+        "verticalCentered": null,
+        "headings": null,
+        "gridLines": null
+      },
+      "sheet_view": {
+        "showGridLines": null,
+        "zoomScale": null,
+        "view": null,
+        "tabSelected": null
+      },
+      "header_footer": {
+        "oddHeader": null,
+        "oddFooter": null
+      }
+    },
+    "grid": [],
+    "cells": [
+      {
+        "coord": "A1",
+        "value": null,
+        "dtype": "n",
+        "font": {
+          "name": "Aptos Narrow",
+          "size": 11.0,
+          "bold": false,
+          "italic": false,
+          "underline": null,
+          "color": {
+            "type": "theme",
+            "rgb": "Values must be of type <class 'str'>",
+            "theme": 1,
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "scheme": "minor"
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      }
+    ]
+  }
+}

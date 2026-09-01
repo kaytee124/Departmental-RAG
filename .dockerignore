@@ -1,0 +1,18 @@
+.venv
+.git
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+.env
+.mypy_cache
+htmlcov
+.coverage
+project plan md files
+.cursor
+*.md
+!README.md
+# Real reconciliation workbooks / fixtures never belong in the image
+**/*.xlsx
+tests
+data

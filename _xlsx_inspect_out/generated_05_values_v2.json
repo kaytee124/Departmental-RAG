@@ -1,0 +1,6277 @@
+{
+  "path": "c:\\Users\\ktpro\\Downloads\\Emergent\\EP-AI platform\\CASHOUT REPORT FOR 05.08.2026\\GENERATED_CASHOUT_RECON_05.08.2026.xlsx",
+  "data_only": true,
+  "active": "Interpay",
+  "sheetnames": [
+    "Interpay",
+    "Interpush",
+    "EP Remit",
+    "GHIPSS",
+    "TCS",
+    "AR",
+    "EP Voda- cashout ",
+    "Reconciliation "
+  ],
+  "index": [
+    {
+      "i": 0,
+      "name": "Interpay",
+      "name_repr": "'Interpay'",
+      "state": "visible",
+      "max_row": 8953,
+      "max_col": 41,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 1,
+      "name": "Interpush",
+      "name_repr": "'Interpush'",
+      "state": "visible",
+      "max_row": 65,
+      "max_col": 54,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 2,
+      "name": "EP Remit",
+      "name_repr": "'EP Remit'",
+      "state": "visible",
+      "max_row": 2,
+      "max_col": 54,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 3,
+      "name": "GHIPSS",
+      "name_repr": "'GHIPSS'",
+      "state": "visible",
+      "max_row": 8373,
+      "max_col": 9,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 4,
+      "name": "TCS",
+      "name_repr": "'TCS'",
+      "state": "visible",
+      "max_row": 33,
+      "max_col": 12,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 5,
+      "name": "AR",
+      "name_repr": "'AR'",
+      "state": "visible",
+      "max_row": 4,
+      "max_col": 16,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 6,
+      "name": "EP Voda- cashout ",
+      "name_repr": "'EP Voda- cashout '",
+      "state": "visible",
+      "max_row": 874,
+      "max_col": 15,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    },
+    {
+      "i": 7,
+      "name": "Reconciliation ",
+      "name_repr": "'Reconciliation '",
+      "state": "visible",
+      "max_row": 45,
+      "max_col": 5,
+      "tabColor": null,
+      "codeName": null,
+      "freeze": null,
+      "auto_filter": null,
+      "merged": []
+    }
+  ],
+  "SHEET::'Reconciliation '": {
+    "title": "Reconciliation ",
+    "title_repr": "'Reconciliation '",
+    "state": "visible",
+    "max_row": 45,
+    "max_col": 5,
+    "merged": [],
+    "column_widths": {},
+    "row_heights": {},
+    "print": {
+      "freeze_panes": null,
+      "print_title_rows": null,
+      "print_title_cols": null,
+      "print_area": "",
+      "page_setup": {
+        "orientation": null,
+        "paperSize": null,
+        "fitToPage": null,
+        "fitToWidth": null,
+        "fitToHeight": null,
+        "scale": null
+      },
+      "margins": {
+        "left": 0.75,
+        "right": 0.75,
+        "top": 1.0,
+        "bottom": 1.0,
+        "header": 0.5,
+        "footer": 0.5
+      },
+      "print_options": {
+        "horizontalCentered": null,
+        "verticalCentered": null,
+        "headings": null,
+        "gridLines": null
+      },
+      "sheet_view": {
+        "showGridLines": null,
+        "zoomScale": null,
+        "view": null,
+        "tabSelected": null
+      },
+      "header_footer": {
+        "oddHeader": null,
+        "oddFooter": null
+      }
+    },
+    "grid": [
+      {
+        "r": 2,
+        "vals": [
+          null,
+          "SUMMARY FOR RECONCILIATION (GHIPSS, MTN, AIRTELTIGO AND TELECEL) 05.08.2026",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 4,
+        "vals": [
+          null,
+          "DESCRIPTION",
+          "AMOUNT in INTERPAY",
+          null,
+          "AMOUNT in OVA"
+        ]
+      },
+      {
+        "r": 5,
+        "vals": [
+          null,
+          "Total transaction on Interpay ",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 7,
+        "vals": [
+          null,
+          "INTERPUSH",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 8,
+        "vals": [
+          null,
+          "Total successful transactions on Interpush",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 9,
+        "vals": [
+          null,
+          "Transaction amount present in Interpush but n/a IP",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 10,
+        "vals": [
+          null,
+          "Transaction amount in IP but n/a in Interpush",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 12,
+        "vals": [
+          null,
+          "EP REMIT",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 13,
+        "vals": [
+          null,
+          "Total transactions on EP Remit",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 14,
+        "vals": [
+          null,
+          "Transaction amount in EP Remit but N/A in IP",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 16,
+        "vals": [
+          null,
+          "GHIPSS",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 17,
+        "vals": [
+          null,
+          "Total Successful transactions on GHIPSS",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 18,
+        "vals": [
+          null,
+          "Transaction amount present in IP but n/a in GHIPSS",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 19,
+        "vals": [
+          null,
+          "Transaction amount present in GHIPSS but n/a in IP",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 20,
+        "vals": [
+          null,
+          "BAT in GHIPSS but n/a in IP (Settlement & Fund movement)",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 22,
+        "vals": [
+          null,
+          "TCS",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 23,
+        "vals": [
+          null,
+          "Total successful transactions at TCS",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 24,
+        "vals": [
+          null,
+          "Transactions failed in tcs but success in interpay",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 26,
+        "vals": [
+          null,
+          "EP VODAFONE ",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 27,
+        "vals": [
+          null,
+          "Total successful transactions on EP vodafone ",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 28,
+        "vals": [
+          null,
+          "Transaction amount present in EP vodafone  but n/a in IP",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 29,
+        "vals": [
+          null,
+          "Transaction amount appearing twice in EP voda but once in IP",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 30,
+        "vals": [
+          null,
+          "Transaction amount present in IP vodafone but n/a in EP",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 31,
+        "vals": [
+          null,
+          "Duplicates in EP vodafone",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 33,
+        "vals": [
+          null,
+          "Airtel TIGO",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 34,
+        "vals": [
+          null,
+          "Total successful transactions on Ep Airteltigo",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 36,
+        "vals": [
+          null,
+          "OTHERS",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 37,
+        "vals": [
+          null,
+          "Test transactions on Interpay  both but n/a in ghipss",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 38,
+        "vals": [
+          null,
+          "Access BAT ",
+          null,
+          null,
+          0
+        ]
+      },
+      {
+        "r": 39,
+        "vals": [
+          null,
+          "TOTAL",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "r": 43,
+        "vals": [
+          null,
+          "PREPARED BY:",
+          "CHECKED BY:",
+          null,
+          "APPROVED BY:"
+        ]
+      },
+      {
+        "r": 45,
+        "vals": [
+          null,
+          "SIGNATURE",
+          "SIGNATURE",
+          null,
+          "SIGNATURE"
+        ]
+      }
+    ],
+    "cells": [
+      {
+        "coord": "A1",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B1",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C1",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D1",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E1",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A2",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B2",
+        "value": "SUMMARY FOR RECONCILIATION (GHIPSS, MTN, AIRTELTIGO AND TELECEL) 05.08.2026",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C2",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D2",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E2",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A3",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B3",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C3",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D3",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E3",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A4",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B4",
+        "value": "DESCRIPTION",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C4",
+        "value": "AMOUNT in INTERPAY",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "D4",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E4",
+        "value": "AMOUNT in OVA",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "A5",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B5",
+        "value": "Total transaction on Interpay ",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C5",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D5",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E5",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A6",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B6",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C6",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D6",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E6",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A7",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B7",
+        "value": "INTERPUSH",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C7",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D7",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E7",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A8",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B8",
+        "value": "Total successful transactions on Interpush",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C8",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D8",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E8",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A9",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B9",
+        "value": "Transaction amount present in Interpush but n/a IP",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C9",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D9",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E9",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A10",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B10",
+        "value": "Transaction amount in IP but n/a in Interpush",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C10",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D10",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E10",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A11",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B11",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C11",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D11",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E11",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A12",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B12",
+        "value": "EP REMIT",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C12",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D12",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E12",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A13",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B13",
+        "value": "Total transactions on EP Remit",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C13",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D13",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E13",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A14",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B14",
+        "value": "Transaction amount in EP Remit but N/A in IP",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C14",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D14",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E14",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A15",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B15",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C15",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D15",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E15",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A16",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B16",
+        "value": "GHIPSS",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C16",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D16",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E16",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A17",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B17",
+        "value": "Total Successful transactions on GHIPSS",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C17",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D17",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E17",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A18",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B18",
+        "value": "Transaction amount present in IP but n/a in GHIPSS",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C18",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D18",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E18",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A19",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B19",
+        "value": "Transaction amount present in GHIPSS but n/a in IP",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C19",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D19",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E19",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A20",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B20",
+        "value": "BAT in GHIPSS but n/a in IP (Settlement & Fund movement)",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C20",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D20",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E20",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A21",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B21",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C21",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D21",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E21",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A22",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B22",
+        "value": "TCS",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C22",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D22",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E22",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A23",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B23",
+        "value": "Total successful transactions at TCS",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C23",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D23",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E23",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A24",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B24",
+        "value": "Transactions failed in tcs but success in interpay",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C24",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D24",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E24",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A25",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B25",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C25",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D25",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E25",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A26",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B26",
+        "value": "EP VODAFONE ",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C26",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D26",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E26",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A27",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B27",
+        "value": "Total successful transactions on EP vodafone ",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C27",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D27",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E27",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A28",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B28",
+        "value": "Transaction amount present in EP vodafone  but n/a in IP",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C28",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D28",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E28",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A29",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B29",
+        "value": "Transaction amount appearing twice in EP voda but once in IP",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C29",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D29",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E29",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A30",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B30",
+        "value": "Transaction amount present in IP vodafone but n/a in EP",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C30",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D30",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E30",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A31",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B31",
+        "value": "Duplicates in EP vodafone",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C31",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D31",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E31",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A32",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B32",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C32",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D32",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E32",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A33",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B33",
+        "value": "Airtel TIGO",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C33",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D33",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E33",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A34",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B34",
+        "value": "Total successful transactions on Ep Airteltigo",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C34",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D34",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E34",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A35",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B35",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C35",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D35",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E35",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A36",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B36",
+        "value": "OTHERS",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C36",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D36",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E36",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A37",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B37",
+        "value": "Test transactions on Interpay  both but n/a in ghipss",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C37",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D37",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E37",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A38",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B38",
+        "value": "Access BAT ",
+        "dtype": "s",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C38",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D38",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E38",
+        "value": 0,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "A39",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B39",
+        "value": "TOTAL",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C39",
+        "value": null,
+        "dtype": "n",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D39",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E39",
+        "value": null,
+        "dtype": "n",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A40",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B40",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C40",
+        "value": null,
+        "dtype": "n",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D40",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E40",
+        "value": null,
+        "dtype": "n",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A41",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B41",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C41",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D41",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E41",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A42",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B42",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C42",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D42",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E42",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A43",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B43",
+        "value": "PREPARED BY:",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C43",
+        "value": "CHECKED BY:",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "D43",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E43",
+        "value": "APPROVED BY:",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "A44",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B44",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "C44",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "D44",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E44",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "A45",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "B45",
+        "value": "SIGNATURE",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "C45",
+        "value": "SIGNATURE",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      },
+      {
+        "coord": "D45",
+        "value": null,
+        "dtype": "n",
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        },
+        "empty": true
+      },
+      {
+        "coord": "E45",
+        "value": "SIGNATURE",
+        "dtype": "s",
+        "font": {
+          "name": null,
+          "size": null,
+          "bold": true,
+          "italic": false,
+          "underline": null,
+          "color": null,
+          "scheme": null
+        },
+        "fill": {
+          "patternType": null,
+          "fg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          },
+          "bg": {
+            "type": "rgb",
+            "rgb": "00000000",
+            "theme": "Values must be of type <class 'int'>",
+            "tint": 0.0,
+            "indexed": "Values must be of type <class 'int'>",
+            "auto": "Values must be of type <class 'bool'>"
+          }
+        }
+      }
+    ]
+  }
+}
