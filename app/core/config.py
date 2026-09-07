@@ -86,6 +86,24 @@ class Settings(BaseSettings):
     mock_s3_root: str = "data/mock_s3"
     mock_s3_bucket: str = "ep-ai-recon"
 
+    # Phase 4 RAG
+    rag_documents_root: str = "data/company_documents"
+    rag_qdrant_url: str = ":memory:"
+    rag_collection_name: str = "org_knowledge"
+    # Used when RAG_EMBEDDER_MODE=hash; ST provider sets dims from the model.
+    rag_embedding_dims: int = 64
+    rag_chunk_size: int = 500
+    rag_chunk_overlap: int = 50
+    rag_dense_top_k: int = 8
+    rag_sparse_top_k: int = 8
+    rag_rerank_top_k: int = 5
+    rag_scan_enabled: bool = False
+    # sentence_transformers = local neural (default); hash = CI/offline fallback only
+    rag_embedder_mode: Literal["sentence_transformers", "hash"] = "sentence_transformers"
+    rag_st_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # Minimum dense cosine similarity for a hit to count as on-topic company context.
+    rag_min_relevance_score: float = 0.25
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def strip_origins(cls, value: object) -> object:

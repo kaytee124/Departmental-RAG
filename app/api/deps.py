@@ -35,11 +35,19 @@ def get_claude_client_dep() -> ClaudeClient:
 
 
 @lru_cache
+def get_rag_service_dep():
+    from app.rag.service import get_rag_service
+
+    return get_rag_service()
+
+
+@lru_cache
 def get_department_router() -> DepartmentRouter:
     settings = get_settings()
     return DepartmentRouter(
         get_claude_client_dep(),
         claude_mocked=settings.claude_client_mode == "mock",
+        rag_service=get_rag_service_dep(),
     )
 
 

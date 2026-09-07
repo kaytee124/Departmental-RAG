@@ -1,20 +1,27 @@
-# Enterprise AI Platform — Backend (Phase 3)
+# Enterprise AI Platform — Backend (Phase 4)
 
 FastAPI backend for the Enterprise AI Platform.
 
 **Phase 1:** Department Router → stub agents → mocked Claude  
 **Phase 2:** Local login + thin JWT + **live DB RBAC** (Postgres)  
-**Phase 3:** **RA cashout reconciliation engine** (deterministic — no LLM)
+**Phase 3:** **RA cashout reconciliation engine** (deterministic — no LLM)  
+**Phase 4:** **Internal RAG** for **HR / BD / Compliance / Audit** (hybrid retrieval + department security)
 
-> Live Claude integration was resequenced behind the reconciliation engine.
+> Finance RAG and the Finance Deterministic Calculation Engine are deferred.
+> Live Claude remains optional (`CLAUDE_CLIENT_MODE=mock` by default).
 > Local password auth remains **temporary** until Microsoft Entra ID replaces
 > the identity provider (see below).
+
+**What shipped:**
+- Phase 3 inventory → [PHASE3_CHANGES.md](PHASE3_CHANGES.md)
+- Phase 4 inventory → [PHASE4_CHANGES.md](PHASE4_CHANGES.md)
+- Local Search/Ask + Sentence Transformers → [LOCAL_DOCUMENT_INTELLIGENCE.md](LOCAL_DOCUMENT_INTELLIGENCE.md)
 
 ## Requirements
 
 - Python 3.12
 - [uv](https://docs.astral.sh/uv/)
-- Docker + Docker Compose (Postgres 16 + API)
+- Docker + Docker Compose (Postgres 16 + Qdrant + API)
 
 ## Quick start
 
@@ -64,7 +71,25 @@ Authoritative paths (no `/api/v1` prefix):
 - `POST /revenue-assurance/reconciliation/run`, `GET .../runs`, `GET .../runs/{id}`,
   `GET .../runs/{id}/report`
 
-Departments: `finance`, `revenue_assurance`, `hr`.
+Departments: `finance`, `revenue_assurance`, `hr`, `bd`, `compliance`, `audit`.
+
+RAG Knowledge (Phase 4) for `hr`, `bd`, `compliance`, `audit`:
+
+- **Search Mode (no LLM):** `POST /knowledge/{department}/search`
+- **Ask Mode:** `POST /knowledge/{department}/ask` or `POST /agents/{department}/query`
+  (requires `{department}.read`; returns citations from indexed Knowledge)
+
+Index docs (re-run after changing `RAG_EMBEDDER_MODE` or model):
+
+```bash
+uv run python scripts/index_rag_knowledge.py
+# or: uv run python scripts/index_rag_knowledge.py --department hr
+```
+
+Default embeddings are **local Sentence Transformers**
+(`RAG_EMBEDDER_MODE=sentence_transformers`). Use `hash` only for offline CI.
+Vector backend defaults to in-memory (`RAG_QDRANT_URL=:memory:`); Compose
+wires Qdrant at `http://qdrant:6333`. See [LOCAL_DOCUMENT_INTELLIGENCE.md](LOCAL_DOCUMENT_INTELLIGENCE.md).
 
 ## Auth & live RBAC
 
@@ -96,8 +121,10 @@ the first admin user from `BOOTSTRAP_ADMIN_*` env vars.
 | finance | User | `finance.read` |
 | finance | Manager | read + analyze + generate_reports + send_email |
 | revenue_assurance | User / Manager | same pattern |
-| hr | User | `hr.read` |
-| hr | Manager | `hr.read`, `hr.draft_documents` |
+| hr | User / Manager | `hr.read` (+ `hr.draft_documents` for Manager) |
+| bd | User / Manager | `bd.read` (+ `bd.analyze` for Manager) |
+| compliance | User / Manager | `compliance.read` (+ `compliance.analyze` for Manager) |
+| audit | User / Manager | `audit.read` (+ `audit.analyze` for Manager) |
 
 ### Permission templates (admin shortcut)
 
@@ -105,7 +132,8 @@ the first admin user from `BOOTSTRAP_ADMIN_*` env vars.
 expands a **code-defined** bundle into existing catalog keys (same as batch grant).
 Templates are not a new permission model and are not admin-creatable.
 
-Bundles: `finance_fullaccess`, `revenue_assurance_fullaccess`, `hr_fullaccess`.
+Bundles: `finance_fullaccess`, `revenue_assurance_fullaccess`, `hr_fullaccess`,
+`bd_fullaccess`, `compliance_fullaccess`, `audit_fullaccess`.
 Department must match the target role or the request returns `409`.
 
 ## RA cashout reconciliation (Phase 3)
@@ -242,5 +270,7 @@ carry no permission claims.
 
 ## Out of scope (later)
 
-Real Entra SSO, tool/RAG/workflow enforcement, self-signup/reset/MFA, per-user
-permission overrides, Redis permission cache, live Claude, K8s/cloud deploy.
+Real Entra SSO, Finance RAG / Finance Deterministic Calculation Engine,
+RA Claude explanation-over-flags, tool/workflow enforcement, self-signup/reset/MFA,
+per-user permission overrides, Redis permission cache, live embedding providers,
+full RAG eval harness, K8s/cloud deploy.

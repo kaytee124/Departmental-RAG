@@ -8,16 +8,19 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import select, text
+from sqlalchemy import create_engine, select, text
 
 # Ensure settings before app imports cache them
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+psycopg://eap:eap@localhost:5432/eap",
+    "postgresql+psycopg://eap:eap@localhost:5432/eap?connect_timeout=3",
 )
 os.environ.setdefault("JWT_SECRET", "test-secret-phase2-must-be-32bytes!!")
 os.environ.setdefault("AUTH_PROVIDER_MODE", "local")
 os.environ.setdefault("CLAUDE_CLIENT_MODE", "mock")
+os.environ.setdefault("RAG_QDRANT_URL", ":memory:")
+os.environ.setdefault("RAG_EMBEDDER_MODE", "hash")
+os.environ.setdefault("RAG_MIN_RELEVANCE_SCORE", "0.05")
 
 from app.core.config import get_settings  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
@@ -26,18 +29,39 @@ from app.main import create_app  # noqa: E402
 from app.models.role import Role  # noqa: E402
 from app.models.user import User  # noqa: E402
 
+_DB_READY = False
+
 
 @pytest.fixture(scope="session", autouse=True)
 def prepare_database() -> None:
+    """Migrate Postgres when reachable; unit-only tests still run without it."""
+    global _DB_READY
     get_settings.cache_clear()
     reset_db_state()
-    cfg = Config("alembic.ini")
-    command.upgrade(cfg, "head")
+    url = os.environ["DATABASE_URL"]
+    try:
+        engine = create_engine(url, pool_pre_ping=True)
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        engine.dispose()
+        cfg = Config("alembic.ini")
+        command.upgrade(cfg, "head")
+        _DB_READY = True
+    except Exception as exc:  # noqa: BLE001 — surface skip reason via fixtures
+        _DB_READY = False
+        # Keep a breadcrumb for debugging without failing pure unit tests.
+        print(f"pytest: Postgres unavailable ({exc!r}); DB fixtures will skip")
     yield
+
+
+def _require_db() -> None:
+    if not _DB_READY:
+        pytest.skip("Postgres is not available (start local Docker Postgres to run DB tests)")
 
 
 @pytest.fixture
 def db():
+    _require_db()
     session = SessionLocal()
     try:
         yield session
@@ -47,6 +71,7 @@ def db():
 
 @pytest.fixture
 def client() -> TestClient:
+    _require_db()
     get_settings.cache_clear()
     reset_db_state()
     return TestClient(create_app())

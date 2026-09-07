@@ -42,12 +42,28 @@ def query_agent(
     body: AgentQueryRequest,
     request: Request,
     user: CurrentUser,
+    db: DbSession,
     dept_router: DepartmentRouterDep,
 ) -> AgentQueryResponse:
     require_department(department, user)
+    permission_key = f"{department}.read"
+    if not rbac_service.role_has_permission(db, user.role_id, permission_key):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Missing permission: {permission_key}",
+        )
+    request.state.permission_checked = permission_key
     request.state.department = department
+    permissions = rbac_service.list_permission_keys_for_role(db, user.role_id)
+    role_name = user.role.name if user.role else None
     try:
-        result = dept_router.route(department, body.query)
+        result = dept_router.route(
+            department,
+            body.query,
+            user_id=user.id,
+            permissions=permissions,
+            role_name=role_name,
+        )
     except UnknownDepartmentError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -8,6 +8,7 @@ from app.api.v1 import (
     agents,
     auth,
     health,
+    knowledge,
     recon_chat,
     revenue_assurance,
 )
@@ -18,5 +19,6 @@ api_router.include_router(auth.router)
 api_router.include_router(admin_users.router)
 api_router.include_router(admin_rbac.router)
 api_router.include_router(agents.router)
+api_router.include_router(knowledge.router)
 api_router.include_router(revenue_assurance.router)
 api_router.include_router(recon_chat.router)

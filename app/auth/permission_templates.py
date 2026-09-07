@@ -40,6 +40,27 @@ PERMISSION_TEMPLATES: dict[str, PermissionTemplate] = {
             "hr.draft_documents",
         ],
     },
+    "bd_fullaccess": {
+        "department": "bd",
+        "permissions": [
+            "bd.read",
+            "bd.analyze",
+        ],
+    },
+    "compliance_fullaccess": {
+        "department": "compliance",
+        "permissions": [
+            "compliance.read",
+            "compliance.analyze",
+        ],
+    },
+    "audit_fullaccess": {
+        "department": "audit",
+        "permissions": [
+            "audit.read",
+            "audit.analyze",
+        ],
+    },
 }
 
 

@@ -11,10 +11,25 @@ def test_openapi_tags_and_login_example() -> None:
     response = client.get("/openapi.json")
     assert response.status_code == 200
     spec = response.json()
-    assert spec["info"]["version"] == "0.4.0"
+    assert spec["info"]["version"] == "0.5.0"
     tag_names = {tag["name"] for tag in spec["tags"]}
     assert "recon-chat" in tag_names
     assert "revenue-assurance" in tag_names
+    assert "knowledge" in tag_names
+    assert "/knowledge/{department}/search" in spec["paths"]
+    assert "/knowledge/{department}/ask" in spec["paths"]
+    desc = spec["info"]["description"]
+    assert "Search vs Ask" in desc or "Search / Ask" in desc
+    assert "leave" in desc.lower() or "Knowledge" in desc
+    knowledge_tag = next(t for t in spec["tags"] if t["name"] == "knowledge")
+    assert "Search" in knowledge_tag["description"] and "Ask" in knowledge_tag["description"]
+    search_op = spec["paths"]["/knowledge/{department}/search"]["post"]
+    assert "400" in search_op.get("responses", {})
+    assert "no LLM" in search_op.get("summary", "").lower() or "Search" in search_op.get(
+        "summary", ""
+    )
+    ask_op = spec["paths"]["/knowledge/{department}/ask"]["post"]
+    assert "Ask" in ask_op.get("summary", "")
     assert any(tag.get("description") for tag in spec["tags"] if tag["name"] == "recon-chat")
     assert "mock S3" in spec["info"]["description"] or "S3" in spec["info"]["description"]
     paths = spec["paths"]

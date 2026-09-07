@@ -3,12 +3,60 @@
 OPENAPI_DESCRIPTION = """
 ## Enterprise AI Platform Backend
 
-JWT-protected API for department agents and **Revenue Assurance cashout reconciliation**.
+JWT-protected API for **department knowledge (Search / Ask)**, department agents,
+and **Revenue Assurance cashout reconciliation**.
 
 ### Authorize
 1. `POST /auth/login` with email + password.
 2. Click **Authorize** and paste `Bearer <access_token>`
    (or just the token — Swagger adds Bearer).
+3. The token user's `department` must match path `{department}` on knowledge/agent routes.
+   They also need `{department}.read` (e.g. `hr.read`).
+
+---
+
+### Knowledge — Search vs Ask (frontend buttons)
+
+Documents are the source of truth. The LLM is optional.
+
+| UI button | Endpoint | LLM? |
+|-----------|----------|------|
+| **Search** | `POST /knowledge/{department}/search` | No — passages only |
+| **Ask** | `POST /knowledge/{department}/ask` | Optional Claude |
+
+**Departments with Knowledge RAG today:** `hr`, `bd`, `compliance`, `audit`
+(Finance / RA knowledge indexing is deferred; RA still has recon APIs below.)
+
+**Flow for analysts**
+1. Index Knowledge folders (ops): `uv run python scripts/index_rag_knowledge.py`
+2. Log in as a user in that department (e.g. HR User).
+3. **Search** — find source passages without generation.
+4. **Ask** — same retrieval, then Claude answers only from those passages.
+
+**Query scope guards (both modes)**
+- Off-topic / general knowledge is blocked
+  (e.g. HR: *"what time is it in Ohio"*).
+- Cross-department intent is blocked
+  (e.g. HR: *"what products is BD working on"*).
+- **Search** → HTTP **400** with a clear `detail` message.
+- **Ask** → HTTP **200** with a refuse message in `response`
+  (no Claude call; treat as UI-friendly rejection).
+
+**Sample Search**
+- Path: `/knowledge/hr/search`
+- Body: `{"query":"How many annual leave days do employees get?","top_k":5}`
+- Success: `{ "query": "...", "results": [ { "filename", "content", "score", ... } ] }`
+
+**Sample Ask**
+- Path: `/knowledge/hr/ask`
+- Body: `{"query":"Summarise our leave policy"}`
+- Success: same shape as `/agents/hr/query`
+  (`response`, `citations`, `claude_mocked`, …).
+
+Local embeddings default to Sentence Transformers
+(`RAG_EMBEDDER_MODE=sentence_transformers`). See `LOCAL_DOCUMENT_INTELLIGENCE.md`.
+
+---
 
 ### Two reconciliation paths
 
@@ -71,13 +119,25 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         ),
     },
     {
+        "name": "knowledge",
+        "description": (
+            "**Document intelligence (primary Search / Ask APIs for the frontend).** "
+            "Wire UI **Search** → `POST /knowledge/{department}/search` (no LLM; passages). "
+            "Wire UI **Ask** → `POST /knowledge/{department}/ask` (retrieve then Claude). "
+            "Path `{department}` must be `hr` | `bd` | `compliance` | `audit`. "
+            "Requires matching JWT department + `{department}.read`. "
+            "Off-topic / cross-dept queries: Search → 400; Ask → refuse text without Claude. "
+            "Embeddings: local Sentence Transformers by default (not OpenAI)."
+        ),
+    },
+    {
         "name": "agents",
         "description": (
-            "Department agent queries (Claude mock by default). "
-            "Caller must match `{department}` path. "
-            '**Sample input:** `{"query":"Summarise today\'s cashouts"}`. '
-            "**Sample output:** `response`, `citations` (empty in mock), "
-            "`claude_mocked: true`."
+            "Ask Mode via department agents (same grounding as `/knowledge/.../ask`). "
+            "Prefer `/knowledge/{department}/ask` for new UI work. "
+            "Caller must match `{department}` and hold `{department}.read`. "
+            "HR/BD/Compliance/Audit synthesize from retrieved Knowledge. "
+            '**Sample input:** `{"query":"What is the leave policy?"}`.'
         ),
     },
     {
