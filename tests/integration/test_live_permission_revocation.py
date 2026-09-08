@@ -1,9 +1,7 @@
 """Live permission revocation — same access token denied on next request."""
 
-from app.models.role import Role
-from sqlalchemy import select
-
 from tests.conftest import auth_header, login
+from tests.iam_helpers import role_by_name_dept
 
 
 def test_live_permission_revocation(client, admin_user, finance_manager, db) -> None:
@@ -16,10 +14,7 @@ def test_live_permission_revocation(client, admin_user, finance_manager, db) -> 
 
     admin_tokens = login(client, "admin@example.com", "ChangeMeAdmin123!")
     admin_headers = auth_header(admin_tokens["access_token"])
-    manager_role = db.scalar(
-        select(Role).where(Role.name == "Manager", Role.department == "finance")
-    )
-    assert manager_role is not None
+    manager_role = role_by_name_dept(db, "Manager", "finance")
 
     revoked = client.delete(
         f"/auth/admin/roles/{manager_role.id}/permissions/finance.send_email",

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.core.constants import RAG_DEPARTMENTS
+from app.core.constants import SEED_RAG_DEPARTMENT_KEYS
 from app.models.rag_document import RagDocument
 from app.rag.ingestion.chunker import chunk_text
 from app.rag.ingestion.embedder import EmbeddingProvider
@@ -29,9 +29,10 @@ def knowledge_dir(documents_root: Path, department_id: str) -> Path:
 
 
 def ensure_knowledge_tree(
-    documents_root: Path, departments: set[str] | frozenset[str] = RAG_DEPARTMENTS
+    documents_root: Path,
+    departments: set[str] | frozenset[str] | None = None,
 ) -> None:
-    for dept in departments:
+    for dept in departments if departments is not None else SEED_RAG_DEPARTMENT_KEYS:
         for sub in ("Knowledge", "Working", "Temporary"):
             (documents_root / dept / sub).mkdir(parents=True, exist_ok=True)
 

@@ -5,9 +5,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class RoleCreate(BaseModel):
     name: str = Field(min_length=1, max_length=128)
-    department: str | None = Field(
+    department_id: int | None = Field(
         default=None,
-        description="Phase 1 path key, or null for a global role",
+        description="Department id, or null for a global role (e.g. Superadmin)",
     )
     description: str | None = None
 
@@ -16,7 +16,7 @@ class RoleCreate(BaseModel):
             "examples": [
                 {
                     "name": "Analyst",
-                    "department": "revenue_assurance",
+                    "department_id": 2,
                     "description": "Read and analyse recon runs",
                 }
             ]
@@ -27,7 +27,11 @@ class RoleCreate(BaseModel):
 class RoleOut(BaseModel):
     id: int
     name: str
-    department: str | None
+    department_id: int | None
+    department: str | None = Field(
+        default=None,
+        description="Department path key; null for global roles",
+    )
     description: str | None
     permissions: list[str] = Field(default_factory=list)
 
@@ -38,6 +42,7 @@ class RoleOut(BaseModel):
                 {
                     "id": 12,
                     "name": "User",
+                    "department_id": 2,
                     "department": "revenue_assurance",
                     "description": None,
                     "permissions": [
@@ -90,5 +95,5 @@ class ApplyTemplateRequest(BaseModel):
     template: str = Field(min_length=1, description="Named permission template key")
 
     model_config = ConfigDict(
-        json_schema_extra={"examples": [{"template": "revenue_assurance_manager"}]}
+        json_schema_extra={"examples": [{"template": "revenue_assurance_fullaccess"}]}
     )

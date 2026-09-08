@@ -60,6 +60,7 @@ def query_agent(
         result = dept_router.route(
             department,
             body.query,
+            db=db,
             user_id=user.id,
             permissions=permissions,
             role_name=role_name,

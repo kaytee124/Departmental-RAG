@@ -42,11 +42,10 @@ class Settings(BaseSettings):
     jwt_access_ttl_minutes: int = 60
     jwt_refresh_ttl_days: int = 7
 
-    # Bootstrap admin (scripts/bootstrap_admin.py)
+    # Bootstrap Superadmin (scripts/bootstrap_admin.py) — no department
     bootstrap_admin_email: str = "admin@example.com"
     bootstrap_admin_password: str = "ChangeMeAdmin123!"
     bootstrap_admin_full_name: str = "Platform Admin"
-    bootstrap_admin_department: str = "finance"
 
     # RA cashout reconciliation (Phase 3)
     recon_incoming_dir: str = "data/reconciliation/incoming"

@@ -7,6 +7,7 @@ import logging
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.models.department import Department
 from app.models.permission import Permission
 from app.models.role import Role
 from app.models.role_permission import RolePermission
@@ -49,28 +50,34 @@ def role_has_permission(db: Session, role_id: int, permission_key: str) -> bool:
 def get_role(db: Session, role_id: int) -> Role | None:
     return db.scalar(
         select(Role)
-        .options(joinedload(Role.permission_links).joinedload(RolePermission.permission))
+        .options(
+            joinedload(Role.permission_links).joinedload(RolePermission.permission),
+            joinedload(Role.department_rel),
+        )
         .where(Role.id == role_id)
     )
 
 
-def list_roles(db: Session, department: str | None = None) -> list[Role]:
+def list_roles(db: Session, department_key: str | None = None) -> list[Role]:
     stmt = select(Role).options(
-        joinedload(Role.permission_links).joinedload(RolePermission.permission)
+        joinedload(Role.permission_links).joinedload(RolePermission.permission),
+        joinedload(Role.department_rel),
     )
-    if department is not None:
-        stmt = stmt.where(Role.department == department)
-    return list(db.scalars(stmt.order_by(Role.department, Role.name)).unique().all())
+    if department_key is not None:
+        stmt = stmt.join(Department, Role.department_id == Department.id).where(
+            Department.key == department_key
+        )
+    return list(db.scalars(stmt.order_by(Role.department_id, Role.name)).unique().all())
 
 
 def create_role(
     db: Session,
     *,
     name: str,
-    department: str | None,
+    department_id: int | None,
     description: str | None = None,
 ) -> Role:
-    role = Role(name=name, department=department, description=description)
+    role = Role(name=name, department_id=department_id, description=description)
     db.add(role)
     db.commit()
     db.refresh(role)

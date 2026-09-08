@@ -87,7 +87,11 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-    user = db.scalar(select(User).options(joinedload(User.role)).where(User.id == user_id))
+    user = db.scalar(
+        select(User)
+        .options(joinedload(User.role), joinedload(User.department_rel))
+        .where(User.id == user_id)
+    )
     if user is None or not user.is_active:
         logger.info(
             "auth denied",
@@ -104,7 +108,7 @@ def get_current_user(
         )
 
     request.state.user_id = user.id
-    request.state.user_department = user.department
+    request.state.user_department = user.department_key
     request.state.user_role = user.role.name if user.role else None
     return user
 
@@ -113,20 +117,21 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def require_department(expected: str, user: User) -> None:
-    if user.department != expected:
+    """Department-scoped routes require an exact match. Superadmin (no dept) is denied."""
+    if user.department_key != expected:
         logger.info(
             "auth denied",
             extra={
                 "reason": "department_mismatch",
                 "user_id": user.id,
-                "user_department": user.department,
+                "user_department": user.department_key,
                 "expected_department": expected,
                 "status_code": 403,
             },
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Department mismatch: token user is '{user.department}', "
+            detail=f"Department mismatch: token user is '{user.department_key}', "
             f"path requires '{expected}'",
         )
 

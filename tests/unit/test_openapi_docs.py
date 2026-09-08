@@ -16,8 +16,10 @@ def test_openapi_tags_and_login_example() -> None:
     assert "recon-chat" in tag_names
     assert "revenue-assurance" in tag_names
     assert "knowledge" in tag_names
+    assert "admin-departments" in tag_names
     assert "/knowledge/{department}/search" in spec["paths"]
     assert "/knowledge/{department}/ask" in spec["paths"]
+    assert "/auth/admin/departments" in spec["paths"]
     desc = spec["info"]["description"]
     assert "Search vs Ask" in desc or "Search / Ask" in desc
     assert "leave" in desc.lower() or "Knowledge" in desc

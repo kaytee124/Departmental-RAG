@@ -9,6 +9,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select, text
+from sqlalchemy.orm import joinedload
 
 # Ensure settings before app imports cache them
 os.environ.setdefault(
@@ -26,10 +27,16 @@ from app.core.config import get_settings  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db.session import SessionLocal, reset_db_state  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.models.department import Department  # noqa: E402
 from app.models.role import Role  # noqa: E402
 from app.models.user import User  # noqa: E402
 
 _DB_READY = False
+
+_KEEP_ROLES_SQL = (
+    "(name IN ('User', 'Manager') AND department_id IS NOT NULL) "
+    "OR (name = 'Superadmin' AND department_id IS NULL)"
+)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -84,52 +91,67 @@ def clean_users(db):
     db.execute(
         text(
             "DELETE FROM role_permissions WHERE role_id IN "
-            "(SELECT id FROM roles WHERE NOT ("
-            "(name IN ('User', 'Manager') AND department IS NOT NULL) "
-            "OR (name = 'Admin' AND department IS NULL)"
-            "))"
+            f"(SELECT id FROM roles WHERE NOT ({_KEEP_ROLES_SQL}))"
         )
     )
-    db.execute(
-        text(
-            "DELETE FROM roles WHERE NOT ("
-            "(name IN ('User', 'Manager') AND department IS NOT NULL) "
-            "OR (name = 'Admin' AND department IS NULL)"
-            ")"
-        )
-    )
+    db.execute(text(f"DELETE FROM roles WHERE NOT ({_KEEP_ROLES_SQL})"))
     db.commit()
     yield
     db.execute(text("DELETE FROM users"))
     db.execute(
         text(
             "DELETE FROM role_permissions WHERE role_id IN "
-            "(SELECT id FROM roles WHERE NOT ("
-            "(name IN ('User', 'Manager') AND department IS NOT NULL) "
-            "OR (name = 'Admin' AND department IS NULL)"
-            "))"
+            f"(SELECT id FROM roles WHERE NOT ({_KEEP_ROLES_SQL}))"
         )
     )
-    db.execute(
-        text(
-            "DELETE FROM roles WHERE NOT ("
-            "(name IN ('User', 'Manager') AND department IS NOT NULL) "
-            "OR (name = 'Admin' AND department IS NULL)"
-            ")"
-        )
-    )
+    db.execute(text(f"DELETE FROM roles WHERE NOT ({_KEEP_ROLES_SQL})"))
     db.commit()
 
 
+def _department_id(db, key: str) -> int:
+    dept = db.scalar(select(Department).where(Department.key == key))
+    assert dept is not None, f"Missing department {key}"
+    return dept.id
+
+
 def _role_id(db, name: str, department: str | None) -> int:
-    stmt = select(Role).where(Role.name == name)
+    stmt = select(Role).options(joinedload(Role.department_rel)).where(Role.name == name)
     if department is None:
-        stmt = stmt.where(Role.department.is_(None))
+        stmt = stmt.where(Role.department_id.is_(None))
     else:
-        stmt = stmt.where(Role.department == department)
+        stmt = stmt.join(Department, Role.department_id == Department.id).where(
+            Department.key == department
+        )
     role = db.scalar(stmt)
     assert role is not None, f"Missing role {name}/{department}"
     return role.id
+
+
+def _make_user(
+    db,
+    *,
+    email: str,
+    full_name: str,
+    department_key: str,
+    role_name: str,
+) -> User:
+    user = User(
+        email=email,
+        full_name=full_name,
+        hashed_password=hash_password("Password123!"),
+        department_id=_department_id(db, department_key),
+        role_id=_role_id(db, role_name, department_key),
+        is_active=True,
+    )
+    db.add(user)
+    db.commit()
+    refreshed = db.scalar(
+        select(User)
+        .options(joinedload(User.department_rel), joinedload(User.role))
+        .where(User.id == user.id)
+    )
+    assert refreshed is not None
+    return refreshed
 
 
 @pytest.fixture
@@ -137,94 +159,69 @@ def admin_user(db, clean_users) -> User:
     from app.auth.bootstrap import bootstrap_admin
 
     user = bootstrap_admin(force=True)
-    refreshed = db.scalar(select(User).where(User.id == user.id))
+    refreshed = db.scalar(
+        select(User)
+        .options(joinedload(User.department_rel), joinedload(User.role))
+        .where(User.id == user.id)
+    )
     assert refreshed is not None
+    assert refreshed.department_id is None
     return refreshed
 
 
 @pytest.fixture
 def finance_manager(db, clean_users) -> User:
-    role_id = _role_id(db, "Manager", "finance")
-    user = User(
+    return _make_user(
+        db,
         email="fin.manager@example.com",
         full_name="Finance Manager",
-        hashed_password=hash_password("Password123!"),
-        department="finance",
-        role_id=role_id,
-        is_active=True,
+        department_key="finance",
+        role_name="Manager",
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
 
 
 @pytest.fixture
 def finance_user(db, clean_users) -> User:
-    role_id = _role_id(db, "User", "finance")
-    user = User(
+    return _make_user(
+        db,
         email="fin.user@example.com",
         full_name="Finance User",
-        hashed_password=hash_password("Password123!"),
-        department="finance",
-        role_id=role_id,
-        is_active=True,
+        department_key="finance",
+        role_name="User",
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
 
 
 @pytest.fixture
 def ra_user(db, clean_users) -> User:
-    role_id = _role_id(db, "User", "revenue_assurance")
-    user = User(
+    return _make_user(
+        db,
         email="ra.user@example.com",
         full_name="RA User",
-        hashed_password=hash_password("Password123!"),
-        department="revenue_assurance",
-        role_id=role_id,
-        is_active=True,
+        department_key="revenue_assurance",
+        role_name="User",
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
 
 
 @pytest.fixture
 def ra_manager(db, clean_users) -> User:
-    role_id = _role_id(db, "Manager", "revenue_assurance")
-    user = User(
+    return _make_user(
+        db,
         email="ra.manager@example.com",
         full_name="RA Manager",
-        hashed_password=hash_password("Password123!"),
-        department="revenue_assurance",
-        role_id=role_id,
-        is_active=True,
+        department_key="revenue_assurance",
+        role_name="Manager",
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
 
 
 @pytest.fixture
 def hr_user(db, clean_users) -> User:
-    role_id = _role_id(db, "User", "hr")
-    user = User(
+    return _make_user(
+        db,
         email="hr.user@example.com",
         full_name="HR User",
-        hashed_password=hash_password("Password123!"),
-        department="hr",
-        role_id=role_id,
-        is_active=True,
+        department_key="hr",
+        role_name="User",
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
 
 
 def login(client: TestClient, email: str, password: str = "Password123!") -> dict:

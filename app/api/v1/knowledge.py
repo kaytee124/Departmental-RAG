@@ -15,8 +15,7 @@ from app.api.deps import (
     get_rag_service_dep,
     require_department,
 )
-from app.auth import rbac_service
-from app.core.constants import RAG_DEPARTMENTS
+from app.auth import department_service, rbac_service
 from app.rag.scope import OutOfScopeQueryError
 from app.rag.service import RAGService
 from app.schemas.agent import AgentQueryResponse
@@ -30,8 +29,7 @@ DepartmentPath = Annotated[
     str,
     Path(
         description=(
-            "Department knowledge namespace. Must be one of: "
-            "`hr`, `bd`, `compliance`, `audit`. "
+            "Department knowledge namespace (active DB department with rag_enabled). "
             "Must match the authenticated user's department."
         ),
         examples=["hr"],
@@ -149,7 +147,8 @@ class KnowledgeAskRequest(BaseModel):
 
 
 def _enforce_rag_department(department: str, user: CurrentUser, db: DbSession) -> list[str]:
-    if department not in RAG_DEPARTMENTS:
+    dept = department_service.get_active_department_by_key(db, department)
+    if dept is None or not dept.rag_enabled:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Knowledge search is not enabled for department: {department}",
@@ -281,6 +280,7 @@ def ask_knowledge(
     result = dept_router.route(
         department,
         body.query,
+        db=db,
         user_id=user.id,
         permissions=permissions,
         role_name=role_name,

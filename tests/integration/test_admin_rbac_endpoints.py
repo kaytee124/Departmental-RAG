@@ -1,23 +1,28 @@
 """Integration: admin RBAC endpoints."""
 
 from tests.conftest import auth_header, login
+from tests.iam_helpers import department_by_key
 
 
-def test_admin_role_crud_and_grant_list(client, admin_user) -> None:
+def test_admin_role_crud_and_grant_list(client, admin_user, db) -> None:
     tokens = login(client, "admin@example.com", "ChangeMeAdmin123!")
     headers = auth_header(tokens["access_token"])
+    finance_id = department_by_key(db, "finance").id
 
     created = client.post(
         "/auth/admin/roles",
         headers=headers,
         json={
             "name": "Analyst",
-            "department": "finance",
+            "department_id": finance_id,
             "description": "custom",
         },
     )
     assert created.status_code == 201
-    role_id = created.json()["id"]
+    body = created.json()
+    role_id = body["id"]
+    assert body["department"] == "finance"
+    assert body["department_id"] == finance_id
 
     granted = client.post(
         f"/auth/admin/roles/{role_id}/permissions",
@@ -35,6 +40,7 @@ def test_admin_role_crud_and_grant_list(client, admin_user) -> None:
     assert perms.status_code == 200
     keys = {p["key"] for p in perms.json()}
     assert "admin.roles.manage" in keys
+    assert "admin.departments.manage" in keys
 
 
 def test_non_admin_denied_rbac(client, finance_manager) -> None:

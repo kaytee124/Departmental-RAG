@@ -17,7 +17,7 @@ class LocalIdentityProvider(IdentityProvider):
     def authenticate(self, db: Session, credentials: LoginRequest) -> AuthResult:
         user = db.scalar(
             select(User)
-            .options(joinedload(User.role))
+            .options(joinedload(User.role), joinedload(User.department_rel))
             .where(User.email == credentials.email.lower())
         )
         if user is None or not verify_password(credentials.password, user.hashed_password):
@@ -28,7 +28,7 @@ class LocalIdentityProvider(IdentityProvider):
         permissions = rbac_service.list_permission_keys_for_role(db, user.role_id)
         identity = IdentityPayload(
             user=user.full_name,
-            department=user.department,
+            department=user.department_key,
             role=user.role.name,
             permissions=permissions,
         )

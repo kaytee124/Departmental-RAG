@@ -42,7 +42,10 @@ Relevant Documents / Passages
 
 No LLM is required for this process.
 
-**In this repo:** Knowledge folders live under `data/company_documents/{department}/Knowledge/` for `hr`, `bd`, `compliance`, and `audit`. Index with:
+**In this repo:** Knowledge folders live under `data/company_documents/{department}/Knowledge/`.
+Departments are database-backed; Superadmin can add new ones (`POST /auth/admin/departments`),
+which seeds `{key}.read` / `{key}.write`, starter roles, and Knowledge/Working/Temporary folders
+when `rag_enabled` is true. Seeded RAG departments: `hr`, `bd`, `compliance`, `audit`. Index with:
 
 ```bash
 uv run python scripts/index_rag_knowledge.py

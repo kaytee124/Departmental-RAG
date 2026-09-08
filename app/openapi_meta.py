@@ -24,8 +24,12 @@ Documents are the source of truth. The LLM is optional.
 | **Search** | `POST /knowledge/{department}/search` | No — passages only |
 | **Ask** | `POST /knowledge/{department}/ask` | Optional Claude |
 
-**Departments with Knowledge RAG today:** `hr`, `bd`, `compliance`, `audit`
-(Finance / RA knowledge indexing is deferred; RA still has recon APIs below.)
+**Departments:** stored in the database (Superadmin can add more). Knowledge Search/Ask
+requires `rag_enabled` on that department (seeded for `hr`, `bd`, `compliance`, `audit`).
+Finance / RA agents remain available; their Knowledge RAG flag is off until enabled.
+
+**Superadmin** (`department` null) manages users, roles, and departments via
+`/auth/admin/*` and cannot call department-scoped agent/Knowledge routes as themselves.
 
 **Flow for analysts**
 1. Index Knowledge folders (ops): `uv run python scripts/index_rag_knowledge.py`
@@ -105,17 +109,28 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         "name": "admin-users",
         "description": (
             "Provision and update users. Requires `admin.users.create`. "
-            "**Sample create:** email, full_name, password (≥8), department, role_id. "
-            "**Sample output:** `UserOut` with `id`, `is_active`, etc."
+            "**Sample create:** email, full_name, password (≥8), department_id, role_id. "
+            "**Sample output:** `UserOut` with `id`, `is_active`, etc. "
+            "Cannot assign the Superadmin role via this API."
+        ),
+    },
+    {
+        "name": "admin-departments",
+        "description": (
+            "Create and update platform departments. Requires `admin.departments.manage`. "
+            "Creating a department seeds `{key}.read` / `{key}.write`, starter User/Manager "
+            "roles, and Knowledge folders when `rag_enabled` is true. Soft-deactivate via "
+            "`is_active=false` (no hard delete)."
         ),
     },
     {
         "name": "admin-rbac",
         "description": (
             "Roles, permission catalog, grants, and department templates. "
-            "Requires `admin.roles.manage`. "
+            "Requires `admin.roles.manage`. Permission catalog is migration-seeded "
+            "(list + grant to roles only; no permission CRUD). "
             '**Sample grant:** `{"permission_keys":["revenue_assurance.read"]}`. '
-            '**Sample template:** `{"template":"revenue_assurance_manager"}`.'
+            '**Sample template:** `{"template":"revenue_assurance_fullaccess"}`.'
         ),
     },
     {
@@ -124,7 +139,7 @@ OPENAPI_TAGS: list[dict[str, str]] = [
             "**Document intelligence (primary Search / Ask APIs for the frontend).** "
             "Wire UI **Search** → `POST /knowledge/{department}/search` (no LLM; passages). "
             "Wire UI **Ask** → `POST /knowledge/{department}/ask` (retrieve then Claude). "
-            "Path `{department}` must be `hr` | `bd` | `compliance` | `audit`. "
+            "Path `{department}` must be an active DB department with `rag_enabled`. "
             "Requires matching JWT department + `{department}.read`. "
             "Off-topic / cross-dept queries: Search → 400; Ask → refuse text without Claude. "
             "Embeddings: local Sentence Transformers by default (not OpenAI)."

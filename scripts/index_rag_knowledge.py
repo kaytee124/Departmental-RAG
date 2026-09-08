@@ -12,10 +12,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import sys
 
+from app.auth import department_service
 from app.core.config import get_settings
-from app.core.constants import RAG_DEPARTMENTS
+from app.core.constants import SEED_RAG_DEPARTMENT_KEYS
 from app.db.session import SessionLocal
 from app.rag.ingestion.indexer import ensure_knowledge_tree
 from app.rag.service import build_rag_service
@@ -27,7 +27,7 @@ def main() -> int:
         "--department",
         action="append",
         dest="departments",
-        help="Department to index (repeatable). Default: all RAG departments.",
+        help="Department to index (repeatable). Default: all rag_enabled departments.",
     )
     parser.add_argument(
         "--no-db",
@@ -37,19 +37,23 @@ def main() -> int:
     args = parser.parse_args()
     settings = get_settings()
     rag = build_rag_service(settings)
-    ensure_knowledge_tree(rag.documents_root)
-    departments = args.departments or sorted(RAG_DEPARTMENTS)
-    db = None if args.no_db else SessionLocal()
+
+    db = SessionLocal()
     try:
+        if args.departments:
+            departments = list(args.departments)
+        else:
+            try:
+                departments = sorted(department_service.list_rag_enabled_department_keys(db))
+            except Exception:  # noqa: BLE001 — allow indexing without migrated DB
+                departments = sorted(SEED_RAG_DEPARTMENT_KEYS)
+        ensure_knowledge_tree(rag.documents_root, set(departments))
+        registry_db = None if args.no_db else db
         for dept in departments:
-            if dept not in RAG_DEPARTMENTS:
-                print(f"skip unknown/non-RAG department: {dept}", file=sys.stderr)
-                continue
-            stats = rag.index_department(dept, db=db)
+            stats = rag.index_department(dept, db=registry_db)
             print(f"{dept}: {stats}")
     finally:
-        if db is not None:
-            db.close()
+        db.close()
     return 0
 
 

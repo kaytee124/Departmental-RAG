@@ -25,7 +25,8 @@ def _role_out(role) -> RoleOut:
     return RoleOut(
         id=role.id,
         name=role.name,
-        department=role.department,
+        department_id=role.department_id,
+        department=role.department_key,
         description=role.description,
         permissions=rbac_service.role_to_out_permissions(role),
     )
@@ -52,16 +53,26 @@ def _log_grants(admin_user_id: int, role_id: int, newly_granted_keys: list[str])
     summary="Create a role",
     description=(
         "Requires `admin.roles.manage`.\n\n"
-        '**Sample request:** `{"name":"Analyst","department":"revenue_assurance"}`\n\n'
+        '**Sample request:** `{"name":"Analyst","department_id":2}`\n\n'
         "**Sample response:** `RoleOut` with empty `permissions` until grants are applied."
     ),
     responses={401: {"description": "Not authenticated"}, 403: {"description": "Forbidden"}},
 )
 def create_role(body: RoleCreate, db: DbSession, admin: CurrentUser) -> RoleOut:
+    if body.department_id is not None:
+        from app.models.department import Department
+
+        dept_row = db.get(Department, body.department_id)
+        if dept_row is None or not dept_row.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unknown or inactive department_id: {body.department_id}",
+            )
+
     role = rbac_service.create_role(
         db,
         name=body.name,
-        department=body.department,
+        department_id=body.department_id,
         description=body.description,
     )
     logger.info(
@@ -70,10 +81,13 @@ def create_role(body: RoleCreate, db: DbSession, admin: CurrentUser) -> RoleOut:
             "admin_user_id": admin.id,
             "role_id": role.id,
             "role_name": role.name,
-            "department": role.department,
+            "department_id": role.department_id,
         },
     )
-    return _role_out(role)
+    # Reload with department relationship for department_key
+    refreshed = rbac_service.get_role(db, role.id)
+    assert refreshed is not None
+    return _role_out(refreshed)
 
 
 @router.get(
@@ -81,13 +95,13 @@ def create_role(body: RoleCreate, db: DbSession, admin: CurrentUser) -> RoleOut:
     response_model=list[RoleOut],
     dependencies=[Depends(require_permission("admin.roles.manage"))],
     summary="List roles",
-    description="Optional `department` filter. **Sample response:** list of `RoleOut`.",
+    description="Optional `department` filter (path key). **Sample response:** list of `RoleOut`.",
 )
 def list_roles(
     db: DbSession,
-    department: str | None = Query(default=None),
+    department: str | None = Query(default=None, description="Filter by department path key"),
 ) -> list[RoleOut]:
-    roles = rbac_service.list_roles(db, department=department)
+    roles = rbac_service.list_roles(db, department_key=department)
     return [_role_out(role) for role in roles]
 
 
@@ -135,7 +149,7 @@ def grant_permissions(
     dependencies=[Depends(require_permission("admin.roles.manage"))],
     summary="Apply a named permission template to a role",
     description=(
-        '**Sample request:** `{"template":"revenue_assurance_manager"}`. '
+        '**Sample request:** `{"template":"revenue_assurance_fullaccess"}`. '
         "Department on the template must match the role."
     ),
 )
@@ -156,13 +170,13 @@ def apply_template(
             detail=f"Unknown permission template: {body.template}",
         )
 
-    if template["department"] != role.department:
+    if template["department"] != role.department_key:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
                 f"Template '{body.template}' is for department "
                 f"'{template['department']}', but role is "
-                f"'{role.department}'"
+                f"'{role.department_key}'"
             ),
         )
 

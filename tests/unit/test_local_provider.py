@@ -3,22 +3,21 @@
 import pytest
 from app.auth.local_provider import LocalIdentityProvider
 from app.core.security import hash_password
-from app.models.role import Role
 from app.models.user import User
 from app.schemas.auth import LoginRequest
 from app.shared.exceptions import InvalidCredentialsError
-from sqlalchemy import select
+
+from tests.iam_helpers import department_by_key, role_by_name_dept
 
 
 @pytest.fixture
 def local_user(db, clean_users) -> User:
-    role = db.scalar(select(Role).where(Role.name == "User", Role.department == "finance"))
-    assert role is not None
+    role = role_by_name_dept(db, "User", "finance")
     user = User(
         email="local@example.com",
         full_name="Local User",
         hashed_password=hash_password("Password123!"),
-        department="finance",
+        department_id=department_by_key(db, "finance").id,
         role_id=role.id,
         is_active=True,
     )

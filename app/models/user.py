@@ -1,4 +1,4 @@
-"""User ORM — single department, role_id FK; local hashed passwords (temporary)."""
+"""User ORM — optional department (NULL = Superadmin); role_id FK."""
 
 from datetime import datetime
 
@@ -15,7 +15,11 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
-    department: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    department_id: Mapped[int | None] = mapped_column(
+        ForeignKey("departments.id"),
+        nullable=True,
+        index=True,
+    )
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -31,3 +35,13 @@ class User(Base):
     )
 
     role: Mapped["Role"] = relationship(back_populates="users")  # noqa: F821
+    department_rel: Mapped["Department | None"] = relationship(  # noqa: F821
+        back_populates="users"
+    )
+
+    @property
+    def department_key(self) -> str | None:
+        """Path key for agents/Knowledge; None for Superadmin."""
+        if self.department_rel is not None:
+            return self.department_rel.key
+        return None

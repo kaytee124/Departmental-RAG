@@ -5,8 +5,6 @@ from __future__ import annotations
 import math
 import re
 
-from app.core.constants import RAG_DEPARTMENTS
-
 # Phrases that are clearly not company-knowledge questions.
 _GENERAL_OFFTOPIC = [
     re.compile(p, re.I)
@@ -115,7 +113,19 @@ def _mentions_alias(query: str, aliases: tuple[str, ...]) -> bool:
     return False
 
 
-def validate_query_scope(department_id: str, query: str) -> None:
+def _aliases_for(dept: str) -> tuple[str, ...]:
+    base = _DEPARTMENT_ALIASES.get(dept, ())
+    auto = (dept, dept.replace("_", " "))
+    # Preserve order, drop dupes
+    return tuple(dict.fromkeys((*base, *auto)))
+
+
+def validate_query_scope(
+    department_id: str,
+    query: str,
+    *,
+    known_department_keys: set[str] | frozenset[str] | None = None,
+) -> None:
     """Reject obviously off-topic or other-department questions before retrieval."""
     q = _normalize(query)
     if len(q) < 2:
@@ -134,12 +144,20 @@ def validate_query_scope(department_id: str, query: str) -> None:
                 ),
             )
 
-    own_aliases = _DEPARTMENT_ALIASES.get(department_id, ())
-    for other_dept, aliases in _DEPARTMENT_ALIASES.items():
+    known = (
+        set(known_department_keys)
+        if known_department_keys is not None
+        else set(_DEPARTMENT_ALIASES.keys())
+    )
+    # Always include static alias map keys so seeded cross-dept cues still work.
+    known |= set(_DEPARTMENT_ALIASES.keys())
+
+    own_aliases = _aliases_for(department_id)
+    for other_dept in known:
         if other_dept == department_id:
             continue
+        aliases = _aliases_for(other_dept)
         if _mentions_alias(q, aliases) and not _mentions_alias(q, own_aliases):
-            # Allow if own department is also named; otherwise treat as cross-dept.
             raise OutOfScopeQueryError(
                 "cross_department",
                 (
@@ -154,17 +172,10 @@ def validate_query_scope(department_id: str, query: str) -> None:
     for other_dept, topics in _DEPARTMENT_TOPICS.items():
         if other_dept == department_id:
             continue
-        if other_dept not in RAG_DEPARTMENTS and other_dept not in {
-            "finance",
-            "revenue_assurance",
-        }:
+        if other_dept not in known:
             continue
         foreign_hit = any(t in q for t in topics)
-        if (
-            foreign_hit
-            and not has_own_topic
-            and _mentions_alias(q, _DEPARTMENT_ALIASES.get(other_dept, ()))
-        ):
+        if foreign_hit and not has_own_topic and _mentions_alias(q, _aliases_for(other_dept)):
             raise OutOfScopeQueryError(
                 "cross_department",
                 (

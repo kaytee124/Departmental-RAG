@@ -1,10 +1,10 @@
-"""Shared application constants."""
+"""Shared application constants — seed defaults only (runtime depts live in DB)."""
 
 from enum import StrEnum
 
 
-class Department(StrEnum):
-    """Known department keys for the Department Router (PRD §6, §20; Phase 4 expands)."""
+class SeedDepartment(StrEnum):
+    """Default department keys seeded by migration (not a runtime allowlist)."""
 
     FINANCE = "finance"
     REVENUE_ASSURANCE = "revenue_assurance"
@@ -14,14 +14,19 @@ class Department(StrEnum):
     AUDIT = "audit"
 
 
-KNOWN_DEPARTMENTS: frozenset[str] = frozenset(d.value for d in Department)
+# Backward-compatible alias used by specialized agent modules.
+Department = SeedDepartment
 
-# Departments with Knowledge-folder RAG in Phase 4 (Finance deferred).
-RAG_DEPARTMENTS: frozenset[str] = frozenset(
-    {
-        Department.HR.value,
-        Department.BD.value,
-        Department.COMPLIANCE.value,
-        Department.AUDIT.value,
-    }
+SEED_DEPARTMENTS: tuple[tuple[str, str, bool], ...] = (
+    (SeedDepartment.FINANCE.value, "Finance", False),
+    (SeedDepartment.REVENUE_ASSURANCE.value, "Revenue Assurance", False),
+    (SeedDepartment.HR.value, "Human Resources", True),
+    (SeedDepartment.BD.value, "Business Development", True),
+    (SeedDepartment.COMPLIANCE.value, "Compliance", True),
+    (SeedDepartment.AUDIT.value, "Audit", True),
+)
+
+# Default RAG-enabled keys among seed departments (docs / indexer fallback).
+SEED_RAG_DEPARTMENT_KEYS: frozenset[str] = frozenset(
+    key for key, _name, rag in SEED_DEPARTMENTS if rag
 )

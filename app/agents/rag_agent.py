@@ -15,9 +15,33 @@ if TYPE_CHECKING:
 class RAGAgent(Agent):
     """Department agent that routes questions through the RAG subsystem."""
 
-    def __init__(self, claude_client: ClaudeClient, rag_service: RAGService) -> None:
+    name = "RAG Agent"
+    system_prompt = (
+        "You are a department knowledge assistant. Answer using only the retrieved "
+        "knowledge context. Cite sources. If the context is insufficient, say you do not know."
+    )
+
+    def __init__(
+        self,
+        claude_client: ClaudeClient,
+        rag_service: RAGService,
+        *,
+        department_key: str | None = None,
+        name: str | None = None,
+        system_prompt: str | None = None,
+    ) -> None:
         super().__init__(claude_client)
         self._rag = rag_service
+        self._department_key = department_key
+        if name is not None:
+            self.name = name
+        if system_prompt is not None:
+            self.system_prompt = system_prompt
+
+    def department_key(self) -> str:
+        if self._department_key:
+            return self._department_key
+        raise NotImplementedError("department_key must be set or overridden")
 
     def handle(
         self,

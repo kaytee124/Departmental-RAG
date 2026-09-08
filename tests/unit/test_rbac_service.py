@@ -1,14 +1,13 @@
 """Unit tests for rbac_service live checks and grant/revoke."""
 
 from app.auth import rbac_service
-from app.models.role import Role
-from sqlalchemy import select
+
+from tests.iam_helpers import department_by_key, role_by_name_dept
 
 
 def test_starter_finance_permissions(db) -> None:
-    user_role = db.scalar(select(Role).where(Role.name == "User", Role.department == "finance"))
-    manager = db.scalar(select(Role).where(Role.name == "Manager", Role.department == "finance"))
-    assert user_role is not None and manager is not None
+    user_role = role_by_name_dept(db, "User", "finance")
+    manager = role_by_name_dept(db, "Manager", "finance")
     assert rbac_service.list_permission_keys_for_role(db, user_role.id) == ["finance.read"]
     assert rbac_service.list_permission_keys_for_role(db, manager.id) == [
         "finance.analyze",
@@ -19,10 +18,11 @@ def test_starter_finance_permissions(db) -> None:
 
 
 def test_grant_permissions_returns_only_new_keys(db, clean_users) -> None:
+    finance_id = department_by_key(db, "finance").id
     role = rbac_service.create_role(
         db,
         name="PartialGrant",
-        department="finance",
+        department_id=finance_id,
         description="partial",
     )
     _, first = rbac_service.grant_permissions(db, role.id, ["finance.read"])
@@ -47,10 +47,11 @@ def test_grant_permissions_returns_only_new_keys(db, clean_users) -> None:
 
 
 def test_grant_and_revoke_live(db, clean_users) -> None:
+    finance_id = department_by_key(db, "finance").id
     role = rbac_service.create_role(
         db,
         name="TempAnalyst",
-        department="finance",
+        department_id=finance_id,
         description="ephemeral test role",
     )
     assert rbac_service.role_has_permission(db, role.id, "finance.analyze") is False

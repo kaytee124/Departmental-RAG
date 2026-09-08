@@ -35,7 +35,7 @@ docker compose -f deployment/docker/docker-compose.local.yml up -d postgres
 # Migrate (permission catalog + starter User/Manager roles)
 uv run alembic upgrade head
 
-# First admin (Admin role + user)
+# First Superadmin (global role, no department)
 uv run python scripts/bootstrap_admin.py
 
 # API
@@ -47,12 +47,12 @@ Open http://localhost:8001/docs
 ### Login + agent query
 
 ```bash
-# Login
+# Login (Superadmin — IAM only; create a department user for agent/Knowledge routes)
 curl -s -X POST http://localhost:8001/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"ChangeMeAdmin123!"}'
 
-# Agent query (Bearer access token required; department must match the user)
+# Agent query (Bearer access token; JWT department must match path)
 curl -s -X POST http://localhost:8001/agents/finance/query \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
@@ -63,6 +63,7 @@ Authoritative paths (no `/api/v1` prefix):
 
 - `POST /auth/login`, `POST /auth/refresh`
 - `POST /auth/admin/users`, `PATCH /auth/admin/users/{id}`
+- `POST/GET /auth/admin/departments`, `PATCH /auth/admin/departments/{id}`
 - `POST/GET /auth/admin/roles`, `GET /auth/admin/permissions`
 - `POST /auth/admin/roles/{id}/permissions` body: `{"permission_keys":["..."]}`
 - `POST /auth/admin/roles/{id}/apply-template` body: `{"template":"finance_fullaccess"}`
@@ -71,9 +72,11 @@ Authoritative paths (no `/api/v1` prefix):
 - `POST /revenue-assurance/reconciliation/run`, `GET .../runs`, `GET .../runs/{id}`,
   `GET .../runs/{id}/report`
 
-Departments: `finance`, `revenue_assurance`, `hr`, `bd`, `compliance`, `audit`.
+Departments live in the database (seeded: `finance`, `revenue_assurance`, `hr`, `bd`,
+`compliance`, `audit`). Superadmin can add more; new `rag_enabled` departments get
+Knowledge folders + a default RAG agent without new code.
 
-RAG Knowledge (Phase 4) for `hr`, `bd`, `compliance`, `audit`:
+RAG Knowledge for departments with `rag_enabled` (seeded for `hr`, `bd`, `compliance`, `audit`):
 
 - **Search Mode (no LLM):** `POST /knowledge/{department}/search`
 - **Ask Mode:** `POST /knowledge/{department}/ask` or `POST /agents/{department}/query`
@@ -112,7 +115,7 @@ uv run python scripts/bootstrap_admin.py
 ```
 
 Creates the global **Admin** role (`admin.users.create`, `admin.roles.manage`) and
-the first admin user from `BOOTSTRAP_ADMIN_*` env vars.
+the first Superadmin user from `BOOTSTRAP_ADMIN_*` env vars (no department).
 
 ### Starter roles (seeded by migration)
 
