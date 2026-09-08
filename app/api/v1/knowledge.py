@@ -7,23 +7,23 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.agents.router import DepartmentRouter
 from app.api.deps import (
     CurrentUser,
     DbSession,
-    get_department_router,
+    get_app_settings,
     get_rag_service_dep,
     require_department,
 )
 from app.auth import department_service, rbac_service
+from app.core.config import Settings
 from app.rag.scope import OutOfScopeQueryError
 from app.rag.service import RAGService
-from app.schemas.agent import AgentQueryResponse
+from app.schemas.agent import AgentQueryResponse, Citation
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
-DepartmentRouterDep = Annotated[DepartmentRouter, Depends(get_department_router)]
 RAGServiceDep = Annotated[RAGService, Depends(get_rag_service_dep)]
+AppSettings = Annotated[Settings, Depends(get_app_settings)]
 
 DepartmentPath = Annotated[
     str,
@@ -250,8 +250,9 @@ def search_knowledge(
         "(check message text; agent path uses `stop_reason=out_of_scope` internally).\n"
         "4. If in-scope but no documents match, refuses rather than inventing policy.\n\n"
         "**Auth:** same as Search (`{department}` + `{department}.read`).\n\n"
-        "Equivalent Ask path: `POST /agents/{department}/query` "
-        "(prefer this `/knowledge/.../ask` route for new UI)."
+        "Uses `RAGService` for every `rag_enabled` department (including finance "
+        "and revenue_assurance). Specialized agents remain on "
+        "`POST /agents/{department}/query`."
     ),
     responses={
         200: {
@@ -271,19 +272,30 @@ def ask_knowledge(
     request: Request,
     user: CurrentUser,
     db: DbSession,
-    dept_router: DepartmentRouterDep,
+    rag: RAGServiceDep,
+    settings: AppSettings,
 ) -> AgentQueryResponse:
     permissions = _enforce_rag_department(department, user, db)
     request.state.permission_checked = f"{department}.read"
     request.state.department = department
     role_name = user.role.name if user.role else None
-    result = dept_router.route(
-        department,
-        body.query,
-        db=db,
+    claude_mocked = settings.claude_client_mode == "mock"
+    result = rag.answer(
         user_id=user.id,
+        department_id=department,
+        query=body.query,
         permissions=permissions,
         role_name=role_name,
+        top_k=body.top_k,
+        claude_mocked=claude_mocked,
     )
-    request.state.claude_mocked = result.claude_mocked
-    return result
+    request.state.claude_mocked = claude_mocked
+    return AgentQueryResponse(
+        department=department,
+        query=body.query,
+        response=result.answer,
+        citations=[Citation(source=s.source, snippet=s.snippet) for s in result.sources],
+        model=result.model,
+        stop_reason=result.stop_reason,
+        claude_mocked=claude_mocked,
+    )

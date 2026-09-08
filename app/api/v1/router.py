@@ -8,6 +8,7 @@ from app.api.v1 import (
     admin_users,
     agents,
     auth,
+    departments,
     health,
     knowledge,
     recon_chat,
@@ -22,5 +23,6 @@ api_router.include_router(admin_departments.router)
 api_router.include_router(admin_rbac.router)
 api_router.include_router(agents.router)
 api_router.include_router(knowledge.router)
+api_router.include_router(departments.router)
 api_router.include_router(revenue_assurance.router)
 api_router.include_router(recon_chat.router)

@@ -2,6 +2,7 @@
 
 from app.models.department import Department
 from app.models.permission import Permission
+from app.models.rag_chunk import RagChunk
 from app.models.rag_document import RagDocument
 from app.models.reconciliation import ReconciliationFile, ReconciliationRun
 from app.models.role import Role
@@ -11,6 +12,7 @@ from app.models.user import User
 __all__ = [
     "Department",
     "Permission",
+    "RagChunk",
     "RagDocument",
     "ReconciliationFile",
     "ReconciliationRun",

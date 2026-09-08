@@ -20,10 +20,10 @@ dependencies = [
     "xlrd>=2.0.1",
     "watchdog>=4.0.0",
     "python-multipart>=0.0.9",
-    "qdrant-client>=1.12.0",
     "pypdf>=5.0.0",
     "python-docx>=1.1.0",
     "sentence-transformers>=3.0.0",
+    "pgvector>=0.3.0",
 ]
 
 [dependency-groups]

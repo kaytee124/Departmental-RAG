@@ -1,14 +1,20 @@
-"""Vector store abstraction — in-memory default; Qdrant when URL is not :memory:."""
+"""Vector store abstraction — in-memory (tests) or Postgres pgvector + FTS."""
 
 from __future__ import annotations
 
 import math
-import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from sqlalchemy import text
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.rag.authz.filters import RetrievalAuthContext, chunk_is_visible, visibility_sql
 from app.rag.ingestion.embedder import sparse_embed
 from app.rag.schemas import ChunkRecord, RetrievedChunk
+
+EMBEDDING_DIMS = 384
 
 
 @dataclass
@@ -22,14 +28,22 @@ class StoredPoint:
 class VectorStore(Protocol):
     def upsert(self, points: list[StoredPoint]) -> None: ...
 
-    def delete_by_document(self, document_id: str) -> None: ...
+    def delete_by_document(self, document_key: str) -> None: ...
 
     def dense_search(
-        self, vector: list[float], *, limit: int, payload_pred: Any
+        self,
+        vector: list[float],
+        *,
+        limit: int,
+        auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]: ...
 
     def sparse_search(
-        self, sparse: dict[str, float], *, limit: int, payload_pred: Any
+        self,
+        query: str,
+        *,
+        limit: int,
+        auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]: ...
 
 
@@ -48,9 +62,29 @@ def _sparse_score(query: dict[str, float], doc: dict[str, float]) -> float:
     return sum(query.get(k, 0.0) * v for k, v in doc.items())
 
 
+def _normalize_embedding(vector: list[float], *, dims: int = EMBEDDING_DIMS) -> list[float]:
+    if len(vector) == dims:
+        return vector
+    if len(vector) > dims:
+        return vector[:dims]
+    return vector + [0.0] * (dims - len(vector))
+
+
+def _payload_visible(payload: dict[str, Any], auth: RetrievalAuthContext) -> bool:
+    roles = payload.get("allowed_roles") or []
+    if isinstance(roles, str):
+        roles = [r.strip() for r in roles.split(",") if r.strip()]
+    return chunk_is_visible(
+        str(payload.get("department_id", "")),
+        str(payload.get("access_level", "department")),
+        tuple(roles),
+        auth,
+    )
+
+
 @dataclass
 class InMemoryVectorStore:
-    """Process-local hybrid index used for CI and `:memory:` mode."""
+    """Process-local hybrid index used for unit tests without Postgres."""
 
     points: list[StoredPoint] = field(default_factory=list)
 
@@ -60,26 +94,39 @@ class InMemoryVectorStore:
             by_id[p.point_id] = p
         self.points = list(by_id.values())
 
-    def delete_by_document(self, document_id: str) -> None:
-        self.points = [p for p in self.points if p.payload.get("document_id") != document_id]
+    def delete_by_document(self, document_key: str) -> None:
+        self.points = [
+            p
+            for p in self.points
+            if p.payload.get("document_key", p.payload.get("document_id")) != document_key
+        ]
 
     def dense_search(
-        self, vector: list[float], *, limit: int, payload_pred: Any
+        self,
+        vector: list[float],
+        *,
+        limit: int,
+        auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]:
         scored: list[tuple[float, StoredPoint]] = []
         for p in self.points:
-            if payload_pred is not None and not payload_pred(p.payload):
+            if not _payload_visible(p.payload, auth):
                 continue
             scored.append((_cosine(vector, p.dense), p))
         scored.sort(key=lambda t: t[0], reverse=True)
         return [_to_retrieved(score, p) for score, p in scored[:limit]]
 
     def sparse_search(
-        self, sparse: dict[str, float], *, limit: int, payload_pred: Any
+        self,
+        query: str,
+        *,
+        limit: int,
+        auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]:
+        sparse = sparse_embed(query)
         scored: list[tuple[float, StoredPoint]] = []
         for p in self.points:
-            if payload_pred is not None and not payload_pred(p.payload):
+            if not _payload_visible(p.payload, auth):
                 continue
             scored.append((_sparse_score(sparse, p.sparse), p))
         scored.sort(key=lambda t: t[0], reverse=True)
@@ -89,158 +136,241 @@ class InMemoryVectorStore:
 def _to_retrieved(score: float, p: StoredPoint) -> RetrievedChunk:
     return RetrievedChunk(
         chunk_id=str(p.payload.get("chunk_id", p.point_id)),
-        document_id=str(p.payload.get("document_id", "")),
+        document_id=str(p.payload.get("document_key", p.payload.get("document_id", ""))),
         department_id=str(p.payload.get("department_id", "")),
         filename=str(p.payload.get("filename", "")),
         text=str(p.payload.get("text", "")),
         score=float(score),
         access_level=str(p.payload.get("access_level", "department")),
+        page=p.payload.get("page"),
+        section=p.payload.get("section"),
     )
 
 
-class QdrantVectorStore:
-    """Thin Qdrant wrapper for dense vectors; sparse kept in payload for hybrid fusion."""
+class PostgresVectorStore:
+    """Dense (pgvector) + sparse (Postgres FTS) store on DATABASE_URL."""
 
-    def __init__(self, url: str, collection: str, dims: int) -> None:
-        from qdrant_client import QdrantClient
-        from qdrant_client.http import models as qm
-
-        self._qm = qm
+    def __init__(
+        self,
+        session_factory: Callable[[], Session] | sessionmaker[Session],
+        *,
+        dims: int = EMBEDDING_DIMS,
+    ) -> None:
+        self._session_factory = session_factory
         self._dims = dims
-        self._collection = collection
-        self._client = (
-            QdrantClient(url=url) if not url.startswith(":memory") else QdrantClient(":memory:")
-        )
-        self._ensure_collection()
 
-    def _ensure_collection(self) -> None:
-        qm = self._qm
-        names = {c.name for c in self._client.get_collections().collections}
-        if self._collection not in names:
-            self._client.create_collection(
-                collection_name=self._collection,
-                vectors_config=qm.VectorParams(size=self._dims, distance=qm.Distance.COSINE),
+    def upsert(self, points: list[StoredPoint], *, session: Session | None = None) -> None:
+        if not points:
+            return
+        owns = session is None
+        session = session or self._session_factory()
+        try:
+            for p in points:
+                registry_id = p.payload.get("registry_document_id")
+                if registry_id is None:
+                    raise ValueError(
+                        "PostgresVectorStore requires payload['registry_document_id'] "
+                        "(rag_documents.id)"
+                    )
+                embedding = _normalize_embedding(p.dense, dims=self._dims)
+                roles = p.payload.get("allowed_roles") or None
+                if isinstance(roles, tuple):
+                    roles = list(roles)
+                session.execute(
+                    text(
+                        """
+                        INSERT INTO rag_chunks (
+                            document_id, chunk_id, document_key, department_id,
+                            access_level, allowed_roles, filename, page, section,
+                            content, embedding
+                        ) VALUES (
+                            :document_id, :chunk_id, :document_key, :department_id,
+                            :access_level, :allowed_roles, :filename, :page, :section,
+                            :content, CAST(:embedding AS vector)
+                        )
+                        ON CONFLICT (document_id, chunk_id) DO UPDATE SET
+                            document_key = EXCLUDED.document_key,
+                            department_id = EXCLUDED.department_id,
+                            access_level = EXCLUDED.access_level,
+                            allowed_roles = EXCLUDED.allowed_roles,
+                            filename = EXCLUDED.filename,
+                            page = EXCLUDED.page,
+                            section = EXCLUDED.section,
+                            content = EXCLUDED.content,
+                            embedding = EXCLUDED.embedding
+                        """
+                    ),
+                    {
+                        "document_id": int(registry_id),
+                        "chunk_id": str(p.payload.get("chunk_id", p.point_id)),
+                        "document_key": str(
+                            p.payload.get("document_key", p.payload.get("document_id", ""))
+                        ),
+                        "department_id": str(p.payload.get("department_id", "")),
+                        "access_level": str(p.payload.get("access_level", "department")),
+                        "allowed_roles": roles if roles else None,
+                        "filename": str(p.payload.get("filename", "")),
+                        "page": p.payload.get("page"),
+                        "section": p.payload.get("section"),
+                        "content": str(p.payload.get("text", "")),
+                        "embedding": "[" + ",".join(str(float(x)) for x in embedding) + "]",
+                    },
+                )
+            if owns:
+                session.commit()
+        except Exception:
+            if owns:
+                session.rollback()
+            raise
+        finally:
+            if owns:
+                session.close()
+
+    def delete_by_document(self, document_key: str, *, session: Session | None = None) -> None:
+        owns = session is None
+        session = session or self._session_factory()
+        try:
+            session.execute(
+                text("DELETE FROM rag_chunks WHERE document_key = :document_key"),
+                {"document_key": document_key},
             )
-
-    def upsert(self, points: list[StoredPoint]) -> None:
-        qm = self._qm
-        self._client.upsert(
-            collection_name=self._collection,
-            points=[
-                qm.PointStruct(
-                    id=p.point_id
-                    if _is_uuid(p.point_id)
-                    else str(uuid.uuid5(uuid.NAMESPACE_URL, p.point_id)),
-                    vector=p.dense,
-                    payload={**p.payload, "sparse": p.sparse},
-                )
-                for p in points
-            ],
-        )
-
-    def delete_by_document(self, document_id: str) -> None:
-        qm = self._qm
-        self._client.delete(
-            collection_name=self._collection,
-            points_selector=qm.FilterSelector(
-                filter=qm.Filter(
-                    must=[
-                        qm.FieldCondition(key="document_id", match=qm.MatchValue(value=document_id))
-                    ]
-                )
-            ),
-        )
+            if owns:
+                session.commit()
+        except Exception:
+            if owns:
+                session.rollback()
+            raise
+        finally:
+            if owns:
+                session.close()
 
     def dense_search(
-        self, vector: list[float], *, limit: int, payload_pred: Any
+        self,
+        vector: list[float],
+        *,
+        limit: int,
+        auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]:
-        hits = self._client.search(
-            collection_name=self._collection,
-            query_vector=vector,
-            limit=max(limit * 3, limit),
-        )
-        out: list[RetrievedChunk] = []
-        for h in hits:
-            payload = h.payload or {}
-            if payload_pred is not None and not payload_pred(payload):
-                continue
-            out.append(
+        embedding = _normalize_embedding(vector, dims=self._dims)
+        vis_sql, params = visibility_sql(auth)
+        params = {
+            **params,
+            "embedding": "[" + ",".join(str(float(x)) for x in embedding) + "]",
+            "limit": limit,
+        }
+        sql = f"""
+            SELECT chunk_id, document_key, department_id, filename, content,
+                   access_level, page, section,
+                   1 - (embedding <=> CAST(:embedding AS vector)) AS score
+            FROM rag_chunks
+            WHERE {vis_sql}
+            ORDER BY embedding <=> CAST(:embedding AS vector)
+            LIMIT :limit
+        """
+        session = self._session_factory()
+        try:
+            rows = session.execute(text(sql), params).mappings().all()
+            return [
                 RetrievedChunk(
-                    chunk_id=str(payload.get("chunk_id", h.id)),
-                    document_id=str(payload.get("document_id", "")),
-                    department_id=str(payload.get("department_id", "")),
-                    filename=str(payload.get("filename", "")),
-                    text=str(payload.get("text", "")),
-                    score=float(h.score or 0.0),
-                    access_level=str(payload.get("access_level", "department")),
+                    chunk_id=str(r["chunk_id"]),
+                    document_id=str(r["document_key"]),
+                    department_id=str(r["department_id"]),
+                    filename=str(r["filename"]),
+                    text=str(r["content"]),
+                    score=float(r["score"] or 0.0),
+                    access_level=str(r["access_level"] or "department"),
+                    page=r["page"],
+                    section=r["section"],
                 )
-            )
-            if len(out) >= limit:
-                break
-        return out
+                for r in rows
+            ]
+        finally:
+            session.close()
 
     def sparse_search(
-        self, sparse: dict[str, float], *, limit: int, payload_pred: Any
+        self,
+        query: str,
+        *,
+        limit: int,
+        auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]:
-        # Scroll all payloads and score sparse locally (fine for Phase 4 corpus size).
-        records, _ = self._client.scroll(
-            collection_name=self._collection, limit=10_000, with_payload=True
-        )
-        scored: list[RetrievedChunk] = []
-        for rec in records:
-            payload = rec.payload or {}
-            if payload_pred is not None and not payload_pred(payload):
-                continue
-            doc_sparse = payload.get("sparse") or {}
-            if not isinstance(doc_sparse, dict):
-                continue
-            score = _sparse_score(sparse, {str(k): float(v) for k, v in doc_sparse.items()})
-            if score <= 0:
-                continue
-            scored.append(
+        vis_sql, params = visibility_sql(auth)
+        params = {**params, "query_text": query, "limit": limit}
+        sql = f"""
+            SELECT chunk_id, document_key, department_id, filename, content,
+                   access_level, page, section,
+                   ts_rank_cd(
+                       content_tsv,
+                       websearch_to_tsquery('english', :query_text)
+                   ) AS score
+            FROM rag_chunks
+            WHERE content_tsv @@ websearch_to_tsquery('english', :query_text)
+              AND {vis_sql}
+            ORDER BY score DESC
+            LIMIT :limit
+        """
+        session = self._session_factory()
+        try:
+            rows = session.execute(text(sql), params).mappings().all()
+            return [
                 RetrievedChunk(
-                    chunk_id=str(payload.get("chunk_id", rec.id)),
-                    document_id=str(payload.get("document_id", "")),
-                    department_id=str(payload.get("department_id", "")),
-                    filename=str(payload.get("filename", "")),
-                    text=str(payload.get("text", "")),
-                    score=float(score),
-                    access_level=str(payload.get("access_level", "department")),
+                    chunk_id=str(r["chunk_id"]),
+                    document_id=str(r["document_key"]),
+                    department_id=str(r["department_id"]),
+                    filename=str(r["filename"]),
+                    text=str(r["content"]),
+                    score=float(r["score"] or 0.0),
+                    access_level=str(r["access_level"] or "department"),
+                    page=r["page"],
+                    section=r["section"],
                 )
-            )
-        scored.sort(key=lambda c: c.score, reverse=True)
-        return scored[:limit]
+                for r in rows
+                if float(r["score"] or 0.0) > 0
+            ]
+        finally:
+            session.close()
 
 
-def _is_uuid(value: str) -> bool:
-    try:
-        uuid.UUID(value)
-        return True
-    except ValueError:
-        return False
-
-
-def build_point(chunk: ChunkRecord, dense: list[float]) -> StoredPoint:
+def build_point(
+    chunk: ChunkRecord,
+    dense: list[float],
+    *,
+    registry_document_id: int | None = None,
+) -> StoredPoint:
     return StoredPoint(
         point_id=chunk.chunk_id,
-        dense=dense,
+        dense=_normalize_embedding(dense),
         sparse=sparse_embed(chunk.text),
         payload={
             "chunk_id": chunk.chunk_id,
             "document_id": chunk.document_id,
+            "document_key": chunk.document_id,
+            "registry_document_id": registry_document_id,
             "department_id": chunk.department_id,
             "filename": chunk.filename,
             "text": chunk.text,
             "access_level": chunk.access_level,
             "allowed_roles": list(chunk.allowed_roles),
             "version": chunk.version,
+            "page": None,
+            "section": None,
         },
     )
 
 
 def create_vector_store(
-    url: str, collection: str, dims: int
-) -> InMemoryVectorStore | QdrantVectorStore:
-    if url.strip() in {":memory:", "memory", ""}:
+    backend: str,
+    *,
+    session_factory: Callable[[], Session] | sessionmaker[Session] | None = None,
+    dims: int = EMBEDDING_DIMS,
+) -> InMemoryVectorStore | PostgresVectorStore:
+    mode = (backend or "postgres").strip().lower()
+    if mode in {"memory", ":memory:", "mem"}:
         return InMemoryVectorStore()
-    return QdrantVectorStore(url=url, collection=collection, dims=dims)
+    if mode != "postgres":
+        raise ValueError(f"Unsupported RAG_VECTOR_BACKEND={backend!r}; use postgres|memory")
+    if session_factory is None:
+        from app.db.session import SessionLocal
+
+        session_factory = SessionLocal
+    return PostgresVectorStore(session_factory, dims=dims)

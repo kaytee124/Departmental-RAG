@@ -3,41 +3,48 @@
 OPENAPI_DESCRIPTION = """
 ## Enterprise AI Platform Backend
 
-JWT-protected API for **department knowledge (Search / Ask)**, department agents,
-and **Revenue Assurance cashout reconciliation**.
+JWT-protected API for **department knowledge (Search / Ask)**, **Generate**
+(finance + RA), department agents, and **Revenue Assurance cashout reconciliation**.
 
 ### Authorize
 1. `POST /auth/login` with email + password.
 2. Click **Authorize** and paste `Bearer <access_token>`
    (or just the token — Swagger adds Bearer).
-3. The token user's `department` must match path `{department}` on knowledge/agent routes.
-   They also need `{department}.read` (e.g. `hr.read`).
+3. The token user's `department` must match path `{department}` on knowledge/agent/
+   generate routes. They also need the matching permission
+   (e.g. `hr.read`, `revenue_assurance.generate_reports`).
 
 ---
 
-### Knowledge — Search vs Ask (frontend buttons)
+### Frontend actions — Search / Ask / Generate
 
-Documents are the source of truth. The LLM is optional.
+Documents are the source of truth. RAG (`rag_enabled`) is on for **all** seeded
+departments (`finance`, `revenue_assurance`, `hr`, `bd`, `compliance`, `audit`).
 
-| UI button | Endpoint | LLM? |
+| UI button | Endpoint | Notes |
 |-----------|----------|------|
-| **Search** | `POST /knowledge/{department}/search` | No — passages only |
-| **Ask** | `POST /knowledge/{department}/ask` | Optional Claude |
+| **Search** | `POST /knowledge/{department}/search` | No LLM — passages only |
+| **Ask** | `POST /knowledge/{department}/ask` | Retrieve then optional Claude (document-grounded) |
+| **Generate** | `POST /departments/{department}/generate` | Only `finance` + `revenue_assurance` |
 
-**Departments:** stored in the database (Superadmin can add more). Knowledge Search/Ask
-requires `rag_enabled` on that department (seeded for `hr`, `bd`, `compliance`, `audit`).
-Finance / RA agents remain available; their Knowledge RAG flag is off until enabled.
+**Generate**
+- `revenue_assurance` — runs cashout recon; response includes `report_download_path`
+  (e.g. `/revenue-assurance/reconciliation/runs/{id}/report`).
+- `finance` — **501** until finance report generation exists.
+- Other departments — **404**.
 
 **Superadmin** (`department` null) manages users, roles, and departments via
-`/auth/admin/*` and cannot call department-scoped agent/Knowledge routes as themselves.
+`/auth/admin/*` and cannot call department-scoped agent/Knowledge/Generate routes
+as themselves.
 
 **Flow for analysts**
 1. Index Knowledge folders (ops): `uv run python scripts/index_rag_knowledge.py`
 2. Log in as a user in that department (e.g. HR User).
 3. **Search** — find source passages without generation.
 4. **Ask** — same retrieval, then Claude answers only from those passages.
+5. **Generate** (finance / RA only) — report facade above.
 
-**Query scope guards (both modes)**
+**Query scope guards (Search / Ask)**
 - Off-topic / general knowledge is blocked
   (e.g. HR: *"what time is it in Ohio"*).
 - Cross-department intent is blocked
@@ -56,6 +63,11 @@ Finance / RA agents remain available; their Knowledge RAG flag is off until enab
 - Body: `{"query":"Summarise our leave policy"}`
 - Success: same shape as `/agents/hr/query`
   (`response`, `citations`, `claude_mocked`, …).
+
+**Sample Generate (RA)**
+- Path: `/departments/revenue_assurance/generate`
+- Body: `{"run_date":"2026-08-10"}` or `{}`
+- Success: `run_id`, `status`, `report_available`, `report_download_path`
 
 Local embeddings default to Sentence Transformers
 (`RAG_EMBEDDER_MODE=sentence_transformers`). See `LOCAL_DOCUMENT_INTELLIGENCE.md`.
@@ -136,22 +148,32 @@ OPENAPI_TAGS: list[dict[str, str]] = [
     {
         "name": "knowledge",
         "description": (
-            "**Document intelligence (primary Search / Ask APIs for the frontend).** "
+            "**Document intelligence (Search / Ask for every rag_enabled department).** "
             "Wire UI **Search** → `POST /knowledge/{department}/search` (no LLM; passages). "
-            "Wire UI **Ask** → `POST /knowledge/{department}/ask` (retrieve then Claude). "
-            "Path `{department}` must be an active DB department with `rag_enabled`. "
+            "Wire UI **Ask** → `POST /knowledge/{department}/ask` (RAG retrieve then Claude). "
+            "All seeded departments have `rag_enabled`. "
             "Requires matching JWT department + `{department}.read`. "
             "Off-topic / cross-dept queries: Search → 400; Ask → refuse text without Claude. "
             "Embeddings: local Sentence Transformers by default (not OpenAI)."
         ),
     },
     {
+        "name": "departments",
+        "description": (
+            "**Generate button (finance + Revenue Assurance only).** "
+            "`POST /departments/{department}/generate` — "
+            "`revenue_assurance` runs recon and returns `report_download_path`; "
+            "`finance` returns **501** Not Implemented; other departments **404**. "
+            "Requires matching JWT department + `{department}.generate_reports`."
+        ),
+    },
+    {
         "name": "agents",
         "description": (
-            "Ask Mode via department agents (same grounding as `/knowledge/.../ask`). "
-            "Prefer `/knowledge/{department}/ask` for new UI work. "
+            "Department agents (`POST /agents/{department}/query`). "
+            "Prefer `/knowledge/{department}/ask` for document-grounded Ask in the UI. "
             "Caller must match `{department}` and hold `{department}.read`. "
-            "HR/BD/Compliance/Audit synthesize from retrieved Knowledge. "
+            "Finance/RA agents remain specialized; Knowledge Ask uses RAG for all depts. "
             '**Sample input:** `{"query":"What is the leave policy?"}`.'
         ),
     },

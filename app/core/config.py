@@ -1,15 +1,39 @@
-"""Environment-driven application settings."""
+"""Environment-driven application settings — secrets come from env only."""
+
+from __future__ import annotations
 
 import json
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
+from urllib.parse import quote_plus
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _assemble_database_url(data: dict[str, Any]) -> str | None:
+    raw = data.get("database_url") or data.get("DATABASE_URL")
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+
+    user = data.get("postgres_user") or data.get("POSTGRES_USER")
+    password = data.get("postgres_password")
+    if password is None:
+        password = data.get("POSTGRES_PASSWORD")
+    db_name = data.get("postgres_db") or data.get("POSTGRES_DB")
+    host = data.get("postgres_host") or data.get("POSTGRES_HOST") or "localhost"
+    port = data.get("postgres_port") or data.get("POSTGRES_PORT") or 5432
+
+    if user and password is not None and db_name:
+        return (
+            f"postgresql+psycopg://{quote_plus(str(user))}:{quote_plus(str(password))}"
+            f"@{host}:{int(port)}/{quote_plus(str(db_name))}"
+        )
+    return None
+
+
 class Settings(BaseSettings):
-    """Pydantic Settings — env-driven config for Phase 2."""
+    """Pydantic Settings — env-driven config. No secret defaults in code."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -21,37 +45,33 @@ class Settings(BaseSettings):
     environment: str = "local"
     log_level: str = "INFO"
 
-    # Claude client selection — live impl deferred to Phase 3
     claude_client_mode: Literal["mock", "live"] = "mock"
-
-    # Placeholder only in Phase 1 — never required to run
     anthropic_api_key: str | None = None
 
-    # Comma-separated CORS origins (frontend hosted separately)
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000",
     )
 
-    # Auth / JWT
     auth_provider_mode: Literal["local", "entra"] = "local"
-    database_url: str = Field(
-        default="postgresql+psycopg://eap:eap@localhost:5432/eap",
-    )
-    jwt_secret: str = Field(default="dev-only-change-me-phase2-secret-key!!")
+    # Resolved from DATABASE_URL or POSTGRES_* (see assemble_database_url).
+    database_url: str
+    postgres_user: str | None = None
+    postgres_password: str | None = None
+    postgres_host: str = "localhost"
+    postgres_port: int = 5432
+    postgres_db: str | None = None
+    jwt_secret: str = Field(min_length=16)
     jwt_algorithm: str = "HS256"
     jwt_access_ttl_minutes: int = 60
     jwt_refresh_ttl_days: int = 7
 
-    # Bootstrap Superadmin (scripts/bootstrap_admin.py) — no department
     bootstrap_admin_email: str = "admin@example.com"
-    bootstrap_admin_password: str = "ChangeMeAdmin123!"
+    bootstrap_admin_password: str = Field(min_length=8)
     bootstrap_admin_full_name: str = "Platform Admin"
 
-    # RA cashout reconciliation (Phase 3)
     recon_incoming_dir: str = "data/reconciliation/incoming"
     recon_output_dir: str = "data/reconciliation/output"
     recon_watch_enabled: bool = False
-    # Filename substring patterns -> source key (admin-editable; longest pattern wins).
     recon_filename_patterns: str = Field(
         default=(
             '{"interpay": ["interpay"], "interpush": ["interpush"], '
@@ -61,8 +81,6 @@ class Settings(BaseSettings):
             '"ep_voda": ["voda"]}'
         ),
     )
-    # Interpay "OVA Name" substrings -> counterparty source key, for the
-    # MISSING_IN_COUNTERPARTY reverse check (longest pattern wins).
     recon_ova_name_map: str = Field(
         default=(
             '{"interpush": ["interpush"], '
@@ -71,37 +89,42 @@ class Settings(BaseSettings):
             '"tcs": ["tcs"], "ar_airteltigo": ["airteltigo"]}'
         ),
     )
-    # Interpush internal/float-account names (brief §2.3) — comma list, case-insensitive.
     recon_interpush_internal_names: str = "Interpush OVA,Blupay,Emergent Remittance"
-    # EP Voda internal transfers: Reason Type containing this substring (brief §2.4).
     recon_ep_voda_internal_reason_substring: str = "funds transfer"
-    # Auto-run fires once Interpay is staged for a date and no file for that
-    # date has changed within the settle window — so a partial folder dump
-    # (e.g. missing GHIPSS/Voda) still auto-generates the report.
     recon_autorun_settle_seconds: int = 60
-    # Poll interval backing the settle check (events stop once copying stops).
     recon_watch_poll_seconds: int = 20
-    # Local mock S3 root for platform chat stubs (no real AWS).
     mock_s3_root: str = "data/mock_s3"
     mock_s3_bucket: str = "ep-ai-recon"
 
-    # Phase 4 RAG
     rag_documents_root: str = "data/company_documents"
-    rag_qdrant_url: str = ":memory:"
-    rag_collection_name: str = "org_knowledge"
-    # Used when RAG_EMBEDDER_MODE=hash; ST provider sets dims from the model.
-    rag_embedding_dims: int = 64
+    rag_vector_backend: Literal["postgres", "memory"] = "postgres"
+    rag_embedding_dims: int = 384
     rag_chunk_size: int = 500
     rag_chunk_overlap: int = 50
     rag_dense_top_k: int = 8
     rag_sparse_top_k: int = 8
     rag_rerank_top_k: int = 5
     rag_scan_enabled: bool = False
-    # sentence_transformers = local neural (default); hash = CI/offline fallback only
     rag_embedder_mode: Literal["sentence_transformers", "hash"] = "sentence_transformers"
     rag_st_model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    # Minimum dense cosine similarity for a hit to count as on-topic company context.
     rag_min_relevance_score: float = 0.25
+
+    @model_validator(mode="before")
+    @classmethod
+    def assemble_database_url(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        url = _assemble_database_url(data)
+        if url:
+            data["database_url"] = url
+            return data
+        if data.get("database_url") or data.get("DATABASE_URL"):
+            return data
+        raise ValueError(
+            "Database credentials missing: set DATABASE_URL, or set "
+            "POSTGRES_USER, POSTGRES_PASSWORD, and POSTGRES_DB "
+            "(optional POSTGRES_HOST / POSTGRES_PORT)."
+        )
 
     @field_validator("cors_origins", mode="before")
     @classmethod

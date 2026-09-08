@@ -186,9 +186,8 @@ def build_rag_service(
     claude = claude or get_claude_client(settings.claude_client_mode)
     embedder = get_embedding_provider(settings)
     store = create_vector_store(
-        settings.rag_qdrant_url,
-        settings.rag_collection_name,
-        embedder.dims,
+        settings.rag_vector_backend,
+        dims=settings.rag_embedding_dims,
     )
     retriever = HybridRetriever(
         store,

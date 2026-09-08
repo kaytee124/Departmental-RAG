@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Any
-
-from app.rag.authz.filters import RetrievalAuthContext, chunk_is_visible
+from app.rag.authz.filters import RetrievalAuthContext
 from app.rag.ingestion.embedder import EmbeddingProvider, sparse_embed
 from app.rag.schemas import RetrievedChunk
 from app.rag.store import VectorStore
@@ -38,6 +35,8 @@ def rrf_fuse(
                 text=base.text,
                 score=score,
                 access_level=base.access_level,
+                page=base.page,
+                section=base.section,
             )
         )
     return out
@@ -81,28 +80,9 @@ class HybridRetriever:
         *,
         top_k: int | None = None,
     ) -> list[RetrievedChunk]:
-        pred = _payload_predicate(auth)
         dense_vec = self._embedder.embed(query)
-        sparse_vec = sparse_embed(query)
-        dense_hits = self._store.dense_search(dense_vec, limit=self.dense_top_k, payload_pred=pred)
-        sparse_hits = self._store.sparse_search(
-            sparse_vec, limit=self.sparse_top_k, payload_pred=pred
-        )
+        dense_hits = self._store.dense_search(dense_vec, limit=self.dense_top_k, auth=auth)
+        sparse_hits = self._store.sparse_search(query, limit=self.sparse_top_k, auth=auth)
         fused = rrf_fuse(dense_hits, sparse_hits)
         limit = top_k if top_k is not None else self.rerank_top_k
         return rerank(query, fused, top_k=limit)
-
-
-def _payload_predicate(auth: RetrievalAuthContext) -> Callable[[dict[str, Any]], bool]:
-    def _pred(payload: dict[str, Any]) -> bool:
-        roles = payload.get("allowed_roles") or []
-        if isinstance(roles, str):
-            roles = [r.strip() for r in roles.split(",") if r.strip()]
-        return chunk_is_visible(
-            str(payload.get("department_id", "")),
-            str(payload.get("access_level", "department")),
-            tuple(roles),
-            auth,
-        )
-
-    return _pred

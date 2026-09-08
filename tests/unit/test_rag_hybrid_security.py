@@ -56,7 +56,7 @@ def test_hybrid_retrieve_and_answer_with_citations(tmp_path: Path) -> None:
     )
 
     store = InMemoryVectorStore()
-    embedder = HashEmbedder(dims=64)
+    embedder = HashEmbedder(dims=384)
     indexer = KnowledgeIndexer(store, embedder, chunk_size=200, chunk_overlap=20)
     indexer.index_department(root, "hr")
     indexer.index_department(root, "compliance")

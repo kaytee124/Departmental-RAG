@@ -171,7 +171,8 @@ Designed to run inside the organization’s infrastructure (local server or comp
 **This repo defaults:**
 
 - Embeddings: local Sentence Transformers (`RAG_EMBEDDER_MODE=sentence_transformers`)
-- Vector store: Qdrant (Compose) or in-memory (`RAG_QDRANT_URL=:memory:`)
+- Vector store: Postgres **pgvector + FTS** (`RAG_VECTOR_BACKEND=postgres`, shared `DATABASE_URL`)
+  or in-memory for unit tests (`RAG_VECTOR_BACKEND=memory`). See [PHASE4_ADDON.md](PHASE4_ADDON.md).
 - Ask LLM today: Claude client (`CLAUDE_CLIENT_MODE=mock|live`) — optional; Search never uses it
 - OpenAI **embeddings are not used**
 

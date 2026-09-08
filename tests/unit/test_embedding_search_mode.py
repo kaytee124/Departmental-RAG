@@ -72,7 +72,7 @@ def test_search_mode_never_calls_claude(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     store = InMemoryVectorStore()
-    embedder = HashEmbedder(dims=64)
+    embedder = HashEmbedder(dims=384)
     indexer = KnowledgeIndexer(store, embedder, chunk_size=200, chunk_overlap=20)
     indexer.index_department(root, "hr")
     retriever = HybridRetriever(store, embedder, dense_top_k=5, sparse_top_k=5, rerank_top_k=3)
@@ -105,7 +105,7 @@ def test_ask_mode_refuses_without_context(tmp_path: Path) -> None:
     root = tmp_path / "company_documents"
     ensure_knowledge_tree(root, {"hr"})
     store = InMemoryVectorStore()
-    embedder = HashEmbedder(dims=64)
+    embedder = HashEmbedder(dims=384)
     retriever = HybridRetriever(store, embedder)
     claude = MagicMock(spec=MockClaudeClient)
     rag = RAGService(

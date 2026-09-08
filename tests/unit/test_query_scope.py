@@ -39,7 +39,7 @@ def test_ask_returns_out_of_scope_without_llm(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     store = InMemoryVectorStore()
-    embedder = HashEmbedder(dims=64)
+    embedder = HashEmbedder(dims=384)
     indexer = KnowledgeIndexer(store, embedder)
     indexer.index_department(root, "hr")
     rag = RAGService(
@@ -66,7 +66,7 @@ def test_search_raises_for_offtopic(tmp_path: Path) -> None:
     root = tmp_path / "docs"
     ensure_knowledge_tree(root, {"hr"})
     store = InMemoryVectorStore()
-    embedder = HashEmbedder(dims=64)
+    embedder = HashEmbedder(dims=384)
     rag = RAGService(
         store=store,
         embedder=embedder,

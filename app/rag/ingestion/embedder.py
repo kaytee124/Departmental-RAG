@@ -31,7 +31,7 @@ class EmbeddingProvider(Protocol):
 class HashEmbedder:
     """Bag-of-words hashing trick — CI/offline only, not for production semantic search."""
 
-    def __init__(self, dims: int = 64) -> None:
+    def __init__(self, dims: int = 384) -> None:
         self._dims = dims
 
     @property

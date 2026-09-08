@@ -21,7 +21,7 @@ FastAPI backend for the Enterprise AI Platform.
 
 - Python 3.12
 - [uv](https://docs.astral.sh/uv/)
-- Docker + Docker Compose (Postgres 16 + Qdrant + API)
+- Docker + Docker Compose (Postgres 17 with pgvector + API)
 
 ## Quick start
 
@@ -91,8 +91,9 @@ uv run python scripts/index_rag_knowledge.py
 
 Default embeddings are **local Sentence Transformers**
 (`RAG_EMBEDDER_MODE=sentence_transformers`). Use `hash` only for offline CI.
-Vector backend defaults to in-memory (`RAG_QDRANT_URL=:memory:`); Compose
-wires Qdrant at `http://qdrant:6333`. See [LOCAL_DOCUMENT_INTELLIGENCE.md](LOCAL_DOCUMENT_INTELLIGENCE.md).
+Vector backend defaults to Postgres pgvector + FTS (`RAG_VECTOR_BACKEND=postgres` on
+`DATABASE_URL`). Use `RAG_VECTOR_BACKEND=memory` for offline unit tests. See
+[LOCAL_DOCUMENT_INTELLIGENCE.md](LOCAL_DOCUMENT_INTELLIGENCE.md) and [PHASE4_ADDON.md](PHASE4_ADDON.md).
 
 ## Auth & live RBAC
 

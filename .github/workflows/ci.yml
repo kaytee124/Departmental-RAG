@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: eap
           POSTGRES_PASSWORD: eap
@@ -24,10 +24,17 @@ jobs:
 
     env:
       DATABASE_URL: postgresql+psycopg://eap:eap@localhost:5432/eap
+      POSTGRES_USER: eap
+      POSTGRES_PASSWORD: eap
+      POSTGRES_DB: eap
       JWT_SECRET: ci-test-secret-must-be-at-least-32b
+      BOOTSTRAP_ADMIN_PASSWORD: ChangeMeAdmin123!
       AUTH_PROVIDER_MODE: local
       CLAUDE_CLIENT_MODE: mock
-
+      RAG_VECTOR_BACKEND: postgres
+      RAG_EMBEDDER_MODE: hash
+      RAG_EMBEDDING_DIMS: "384"
+      RAG_MIN_RELEVANCE_SCORE: "0.05"
     steps:
       - uses: actions/checkout@v4
 

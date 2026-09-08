@@ -15,7 +15,7 @@ from app.rag.ingestion.chunker import chunk_text
 from app.rag.ingestion.embedder import EmbeddingProvider
 from app.rag.ingestion.parser import SUPPORTED_SUFFIXES, parse_file
 from app.rag.schemas import ChunkRecord
-from app.rag.store import VectorStore, build_point
+from app.rag.store import PostgresVectorStore, VectorStore, build_point
 
 logger = logging.getLogger("app.rag.ingestion")
 
@@ -59,6 +59,12 @@ class KnowledgeIndexer:
         db: Session | None = None,
         access_level: str = "department",
     ) -> dict[str, int]:
+        if isinstance(self._store, PostgresVectorStore) and db is None:
+            raise ValueError(
+                "PostgresVectorStore indexing requires a DB session "
+                "(rag_chunks.document_id FK to rag_documents)"
+            )
+
         root = knowledge_dir(documents_root, department_id)
         root.mkdir(parents=True, exist_ok=True)
         indexed = 0
@@ -83,34 +89,45 @@ class KnowledgeIndexer:
                     continue
             text = parse_file(path)
             pieces = chunk_text(text, chunk_size=self.chunk_size, overlap=self.chunk_overlap)
-            doc_id = str(uuid.uuid5(uuid.NAMESPACE_URL, rel))
-            self._store.delete_by_document(doc_id)
-            points = []
-            for i, piece in enumerate(pieces):
-                chunk = ChunkRecord(
-                    chunk_id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{rel}#{i}")),
-                    document_id=doc_id,
-                    department_id=department_id,
-                    filename=path.name,
-                    text=piece,
-                    access_level=access_level,
-                )
-                dense = self._embedder.embed(piece)
-                points.append(build_point(chunk, dense))
-            if points:
-                self._store.upsert(points)
-            chunks_total += len(points)
-            indexed += 1
+            doc_key = str(uuid.uuid5(uuid.NAMESPACE_URL, rel))
+            if isinstance(self._store, PostgresVectorStore) and db is not None:
+                self._store.delete_by_document(doc_key, session=db)
+            else:
+                self._store.delete_by_document(doc_key)
+
+            registry_id: int | None = None
             if db is not None:
-                _upsert_db_row(
+                row = _upsert_db_row(
                     db,
                     department_id=department_id,
                     filename=path.name,
                     relative_path=rel,
                     digest=digest,
                     access_level=access_level,
-                    chunk_count=len(points),
+                    chunk_count=len(pieces),
                 )
+                db.flush()
+                registry_id = row.id
+
+            points = []
+            for i, piece in enumerate(pieces):
+                chunk = ChunkRecord(
+                    chunk_id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{rel}#{i}")),
+                    document_id=doc_key,
+                    department_id=department_id,
+                    filename=path.name,
+                    text=piece,
+                    access_level=access_level,
+                )
+                dense = self._embedder.embed(piece)
+                points.append(build_point(chunk, dense, registry_document_id=registry_id))
+            if points:
+                if isinstance(self._store, PostgresVectorStore) and db is not None:
+                    self._store.upsert(points, session=db)
+                else:
+                    self._store.upsert(points)
+            chunks_total += len(points)
+            indexed += 1
         if db is not None:
             db.commit()
         logger.info(
@@ -134,7 +151,7 @@ def _upsert_db_row(
     digest: str,
     access_level: str,
     chunk_count: int,
-) -> None:
+) -> RagDocument:
     row = db.query(RagDocument).filter(RagDocument.relative_path == relative_path).one_or_none()
     if row is None:
         row = RagDocument(
@@ -155,3 +172,4 @@ def _upsert_db_row(
         row.chunk_count = chunk_count
         row.version = int(row.version or 1) + 1
         row.filename = filename
+    return row

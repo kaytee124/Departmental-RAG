@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 
 from app.auth import department_service
 from app.core.config import get_settings
@@ -32,10 +33,21 @@ def main() -> int:
     parser.add_argument(
         "--no-db",
         action="store_true",
-        help="Skip writing rag_documents registry rows (vector index only).",
+        help=(
+            "Skip writing rag_documents registry rows (memory backend only). "
+            "Incompatible with RAG_VECTOR_BACKEND=postgres."
+        ),
     )
     args = parser.parse_args()
     settings = get_settings()
+    if args.no_db and settings.rag_vector_backend == "postgres":
+        print(
+            "--no-db cannot be used with RAG_VECTOR_BACKEND=postgres "
+            "(rag_chunks requires rag_documents FK).",
+            file=sys.stderr,
+        )
+        return 2
+
     rag = build_rag_service(settings)
 
     db = SessionLocal()

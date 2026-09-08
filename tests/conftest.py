@@ -17,10 +17,12 @@ os.environ.setdefault(
     "postgresql+psycopg://eap:eap@localhost:5432/eap?connect_timeout=3",
 )
 os.environ.setdefault("JWT_SECRET", "test-secret-phase2-must-be-32bytes!!")
+os.environ.setdefault("BOOTSTRAP_ADMIN_PASSWORD", "ChangeMeAdmin123!")
 os.environ.setdefault("AUTH_PROVIDER_MODE", "local")
 os.environ.setdefault("CLAUDE_CLIENT_MODE", "mock")
-os.environ.setdefault("RAG_QDRANT_URL", ":memory:")
+os.environ.setdefault("RAG_VECTOR_BACKEND", "memory")
 os.environ.setdefault("RAG_EMBEDDER_MODE", "hash")
+os.environ.setdefault("RAG_EMBEDDING_DIMS", "384")
 os.environ.setdefault("RAG_MIN_RELEVANCE_SCORE", "0.05")
 
 from app.core.config import get_settings  # noqa: E402

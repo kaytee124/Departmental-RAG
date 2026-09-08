@@ -27,7 +27,7 @@ Application code calls only `RAGService.answer(...)` — never embed/search/rera
 | Chunk | Paragraph-aware packing (`ingestion/chunker.py`) |
 | Embed | Deterministic `HashEmbedder` for local/CI (`RAG_EMBEDDER_MODE=hash`) |
 | Index | Knowledge-folder indexer + hash skip (`ingestion/indexer.py`) |
-| Store | In-memory (`RAG_QDRANT_URL=:memory:`) or Qdrant (`store.py`) |
+| Store | Postgres pgvector + FTS (`RAG_VECTOR_BACKEND=postgres`) or in-memory (`memory`) |
 | Hybrid | Dense + sparse TF + RRF fusion + lexical rerank (`retrieval/hybrid.py`) |
 | Security | Payload filters: `public` / `department` / `role` / `restricted` (`authz/filters.py`) |
 | DB registry | `rag_documents` table (migration `0006`) |
@@ -43,7 +43,7 @@ See [LOCAL_DOCUMENT_INTELLIGENCE.md](LOCAL_DOCUMENT_INTELLIGENCE.md).
 
 - RAG agents: HR, BD, Compliance, Audit via [`app/agents/rag_agent.py`](app/agents/rag_agent.py)
 - `POST /agents/{department}/query` now requires `{department}.read` and passes user permissions into retrieval
-- Compose: Qdrant service + `RAG_*` env on API ([`docker-compose.local.yml`](deployment/docker/docker-compose.local.yml))
+- Compose: Postgres 17 + pgvector (`pgvector/pgvector:pg17`) + `RAG_*` env on API ([`docker-compose.local.yml`](deployment/docker/docker-compose.local.yml)); see [PHASE4_ADDON.md](PHASE4_ADDON.md)
 
 ## Out of scope (still)
 

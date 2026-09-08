@@ -1,4 +1,4 @@
-"""Build Qdrant / in-memory payload filters from user auth context."""
+"""Authorization filters for RAG chunk visibility (in-memory + Postgres SQL)."""
 
 from __future__ import annotations
 
@@ -35,6 +35,51 @@ def chunk_is_visible(
         return role in {r.lower() for r in allowed_roles}
     # Unknown levels default to department scoping
     return chunk_department == auth.department_id
+
+
+def visibility_sql(
+    auth: RetrievalAuthContext,
+    *,
+    table: str = "rag_chunks",
+) -> tuple[str, dict[str, object]]:
+    """SQL WHERE fragment matching `chunk_is_visible` (shared by dense + sparse legs)."""
+    read_key = f"{auth.department_id}.read"
+    params: dict[str, object] = {
+        "auth_dept": auth.department_id,
+        "auth_role": (auth.role_name or "").lower(),
+        "has_dept_read": read_key in auth.permissions,
+    }
+    clause = f"""
+    (
+      {table}.access_level = 'public'
+      OR (
+        {table}.department_id = :auth_dept
+        AND {table}.access_level = 'department'
+      )
+      OR (
+        {table}.department_id = :auth_dept
+        AND {table}.access_level IN ('role', 'restricted')
+        AND (
+          (
+            ({table}.allowed_roles IS NULL OR cardinality({table}.allowed_roles) = 0)
+            AND :has_dept_read
+          )
+          OR (
+            {table}.allowed_roles IS NOT NULL
+            AND cardinality({table}.allowed_roles) > 0
+            AND lower(:auth_role) = ANY (
+              SELECT lower(r) FROM unnest({table}.allowed_roles) AS r
+            )
+          )
+        )
+      )
+      OR (
+        {table}.department_id = :auth_dept
+        AND {table}.access_level NOT IN ('public', 'department', 'role', 'restricted')
+      )
+    )
+    """
+    return clause, params
 
 
 def visible_department_clause(auth: RetrievalAuthContext) -> dict:

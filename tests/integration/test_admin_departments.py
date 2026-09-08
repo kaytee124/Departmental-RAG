@@ -128,16 +128,18 @@ def test_dynamic_department_agent_route(client, admin_user, db, tmp_path, monkey
     _cleanup_dept(db, dept_id, "ops")
 
 
-def test_finance_knowledge_not_enabled(client, finance_user) -> None:
+def test_finance_knowledge_enabled(client, finance_user) -> None:
     tokens = login(client, "fin.user@example.com")
     response = client.post(
         "/knowledge/finance/search",
         headers=auth_header(tokens["access_token"]),
         json={"query": "What is our budget process?"},
     )
-    assert response.status_code == 404
+    assert response.status_code == 200, response.text
+    assert "results" in response.json()
 
 
 def test_seed_departments_present(db) -> None:
     assert department_by_key(db, "hr").rag_enabled is True
-    assert department_by_key(db, "finance").rag_enabled is False
+    assert department_by_key(db, "finance").rag_enabled is True
+    assert department_by_key(db, "revenue_assurance").rag_enabled is True
