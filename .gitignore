@@ -68,5 +68,6 @@ __pycache__/
 /NEw templte/
 /New folder/
 data/mock_s3/
+frontend/uploads/mock_s3/
 tools/pdf_convert/.venv/
 
