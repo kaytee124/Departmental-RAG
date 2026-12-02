@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.env.local
+
+# local stack state (bind-mounted into the api container)
+uploads/*
+!uploads/recon_incoming
+!uploads/recon_output
+!uploads/mock_s3
+uploads/*/*
+!uploads/*/.gitkeep
+.cache/

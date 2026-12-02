@@ -1,0 +1,59 @@
+# Test-console override for the local Compose stack.
+#
+# Usage (from the repo root; up.ps1 does this for you):
+#   docker compose --env-file .env \
+#                  -f deployment/docker/docker-compose.local.yml \
+#                  -f frontend/docker/compose.testconsole.yml up -d --build
+#
+# NOTES:
+#   - relative paths here resolve against the *first* compose file's directory
+#     (deployment/docker/), which is why they start with ../../frontend.
+#   - --env-file is required so ${POSTGRES_*} interpolation sees the repo .env.
+#
+# What it changes vs. the base file:
+#   - Claude mode comes from the repo .env (CLAUDE_CLIENT_MODE=live needs
+#     ANTHROPIC_API_KEY; defaults to mock when unset); no watcher (runs are
+#     triggered from the UI)
+#   - recon incoming/output + mock S3 live under frontend/uploads so the browser
+#     upload tool and the API see the same files
+#   - the Hugging Face model cache is persisted so the embedding model is only
+#     downloaded once
+#   - repo scripts/ and app/ are mounted so migrate / bootstrap / index run
+#     in-container against the working tree (no image rebuild for code edits)
+
+services:
+  api:
+    environment:
+      CLAUDE_CLIENT_MODE: ${CLAUDE_CLIENT_MODE:-mock}
+      RECON_WATCH_ENABLED: "false"
+      MOCK_S3_ROOT: /app/data/mock_s3
+      HF_HOME: /app/.cache/huggingface
+      PYTHONPATH: /app
+      # In-compose Ollama service (see deployment/docker/docker-compose.local.yml).
+      OLLAMA_BASE_URL: http://ollama:11434
+      RAG_SCAN_ENABLED: "true"
+      # The report builder writes a temp file then os.replace()s it into
+      # RECON_OUTPUT_DIR. With the output dir on a Windows bind mount that is a
+      # cross-device move, so keep temp files on the same mount.
+      TMPDIR: /app/data/reconciliation/output
+      # ...but gunicorn's worker heartbeat file must stay on a real tmpfs.
+      GUNICORN_CMD_ARGS: --worker-tmp-dir /dev/shm
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    volumes:
+      - ../../frontend/uploads/recon_incoming:/app/data/reconciliation/incoming
+      - ../../frontend/uploads/recon_output:/app/data/reconciliation/output
+      - ../../frontend/uploads/mock_s3:/app/data/mock_s3
+      - ../../frontend/.cache/huggingface:/app/.cache/huggingface
+      # Page Markdown from tools/pdf_convert (RAG_PDF_BACKEND=cache). Host index
+      # and the API container both need this path when Knowledge PDFs use the cache.
+      - ../../data/rag_cache:/app/data/rag_cache:ro
+      - ../../scripts:/app/scripts:ro
+      # Run the working-tree backend code instead of the copy baked into the image:
+      # backend edits apply on `docker compose restart api` without a rebuild.
+      - ../../app:/app/app:ro
+
+# Use a dedicated Postgres volume for the test console so an older local volume
+# (e.g. one initialised by Postgres 16) is never touched or upgraded in place.
+volumes:
+  eap_pgdata:
+    name: eap_testconsole_pgdata
