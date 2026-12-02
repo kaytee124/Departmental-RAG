@@ -22,6 +22,7 @@ from app.core.config import Settings
 from app.core.constants import Department
 from app.models.reconciliation import ReconciliationRun
 from app.revenue_assurance.runner import NoStagedFilesError, run_for_date
+from app.revenue_assurance.schemas import RUN_TYPE_DAILY, RunType
 
 router = APIRouter(prefix="/departments", tags=["departments"])
 
@@ -30,14 +31,24 @@ AppSettings = Annotated[Settings, Depends(get_app_settings)]
 GENERATE_DEPARTMENTS = frozenset({Department.FINANCE.value, Department.REVENUE_ASSURANCE.value})
 
 
-class GenerateReportRequest(BaseModel):
+class DepartmentGenerateRequest(BaseModel):
     run_date: date | None = Field(
         default=None,
         description="Business date for RA reconciliation (omit for latest staged date).",
     )
+    run_type: RunType = Field(
+        default=RUN_TYPE_DAILY,
+        description="`daily` (default) or `weekly` (GHIPSS success-only rule).",
+    )
 
     model_config = ConfigDict(
-        json_schema_extra={"examples": [{"run_date": "2026-08-10"}, {}]},
+        json_schema_extra={
+            "examples": [
+                {"run_date": "2026-08-10"},
+                {"run_date": "2026-10-30", "run_type": "weekly"},
+                {},
+            ]
+        },
     )
 
 
@@ -103,7 +114,7 @@ def _get_run(db: DbSession, run_id: int) -> ReconciliationRun:
 )
 def generate_department_report(
     department: str,
-    body: GenerateReportRequest,
+    body: DepartmentGenerateRequest,
     request: Request,
     user: CurrentUser,
     db: DbSession,
@@ -139,6 +150,7 @@ def generate_department_report(
             trigger="manual",
             triggered_by_user_id=user.id,
             settings=settings,
+            run_type=body.run_type,
         )
     except NoStagedFilesError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc

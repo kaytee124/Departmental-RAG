@@ -48,3 +48,25 @@ Thumbs.db
 *.mov
 *.wmv
 
+# RAG page cache written by tools/pdf_convert (per-page Markdown, regenerable)
+data/rag_cache/
+
+# Secrets — never commit real env files
+.env
+.env.*
+!.env.example
+
+# Editor / local tooling
+.vscode/
+.venv/
+__pycache__/
+
+# Local-only recon dumps and templates — stay on this machine
+/06.11.2026/
+/12.11.2026/
+/17.11.2026/
+/NEw templte/
+/New folder/
+data/mock_s3/
+tools/pdf_convert/.venv/
+

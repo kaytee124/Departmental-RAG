@@ -17,6 +17,31 @@ services:
       timeout: 5s
       retries: 10
 
+  ollama:
+    image: ollama/ollama:0.12.6
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+  ollama-init:
+    image: ollama/ollama:0.12.6
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "ollama pull ${OLLAMA_ASK_MODEL:-qwen2.5:7b}"
+    restart: on-failure
+
   api:
     build:
       context: ../..
@@ -33,12 +58,17 @@ services:
       RECON_INCOMING_DIR: /app/data/reconciliation/incoming
       RECON_OUTPUT_DIR: /app/data/reconciliation/output
       RAG_DOCUMENTS_ROOT: /app/data/company_documents
+      RAG_SCAN_ENABLED: "true"
+      # In-compose Ollama (Ask default). Host uvicorn still uses .env 127.0.0.1:11434.
+      OLLAMA_BASE_URL: http://ollama:11434
     volumes:
       - ../../data/reconciliation:/app/data/reconciliation
       - ../../data/company_documents:/app/data/company_documents
     depends_on:
       postgres:
         condition: service_healthy
+      ollama:
+        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
@@ -48,3 +78,4 @@ services:
 
 volumes:
   eap_pgdata:
+  ollama_data:

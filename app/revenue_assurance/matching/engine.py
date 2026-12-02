@@ -39,6 +39,10 @@ _LEADING_LETTERS = re.compile(r"^[A-Za-z]+")
 AMOUNT_TOLERANCE = Decimal("0.005")
 
 
+def _amount_text(value: Decimal | None) -> str | None:
+    return None if value is None else str(value)
+
+
 def build_interpay_indexes(
     rows: list[InterpayRow],
 ) -> tuple[dict[str, list[InterpayRow]], dict[str, list[InterpayRow]]]:
@@ -96,6 +100,7 @@ def match_source(
                     source=source.value,
                     key=key,
                     row_number=group[0].row_number,
+                    amount=_amount_text(group[0].amount),
                 )
             )
             for row in group:
@@ -116,6 +121,7 @@ def match_source(
                     source=source.value,
                     key=row.key,
                     row_number=row.row_number,
+                    amount=_amount_text(row.amount),
                 )
             )
             row_flags[row.row_number].append(FlagType.MISSING_IN_INTERPAY)
@@ -140,6 +146,7 @@ def match_source(
                     source=source.value,
                     key=row.key,
                     row_number=row.row_number,
+                    amount=_amount_text(row.amount),
                 )
             )
             row_flags[row.row_number].append(FlagType.STATUS_MISMATCH)
@@ -164,6 +171,7 @@ def match_source(
                         source=source.value,
                         key=row.key,
                         row_number=row.row_number,
+                        amount=_amount_text(row.amount),
                     )
                 )
                 row_flags[row.row_number].append(FlagType.AMOUNT_MISMATCH)
@@ -181,8 +189,9 @@ def match_source(
 def map_ova_to_source(ova_name: str | None, ova_map: dict[str, list[str]]) -> SourceKey | None:
     """Resolve an Interpay OVA Name to a counterparty via config substrings.
 
-    Longest pattern wins so e.g. "AirtelTigo" beats "Airtel" (which routes to
-    GHIPSS). Unmapped names are skipped — no reverse check for them.
+    Longest pattern wins so e.g. "Interpush OVA" matches "interpush" and a
+    pattern such as "ep remit" beats a shorter overlapping one. Unmapped
+    names are skipped — no reverse check for them.
     """
     if not ova_name:
         return None
@@ -230,6 +239,7 @@ def missing_in_counterparty_flags(
                     source=source.value,
                     key=row.system_trans_id or row.ref_number,
                     row_number=row.row_number,
+                    amount=_amount_text(row.net_to_customer),
                 )
             )
     return flags

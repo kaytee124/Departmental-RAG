@@ -43,6 +43,7 @@ _LEADING_LETTERS = re.compile(r"^[A-Za-z]+")
 _DATE_FORMATS = (
     "%d/%m/%Y %I:%M:%S%p",
     "%d/%m/%Y %H:%M:%S",
+    "%d/%m/%Y %H:%M",  # 06.11 export: "05/11/2026 19:59" (no seconds)
     "%Y-%m-%d %H:%M:%S.%f",
     "%Y-%m-%d %H:%M:%S",
 )

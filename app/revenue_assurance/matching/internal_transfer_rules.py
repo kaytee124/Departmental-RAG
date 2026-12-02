@@ -19,14 +19,14 @@ so they can never produce a MISSING_IN_INTERPAY flag.
 from __future__ import annotations
 
 from app.revenue_assurance.parsers import ar_airteltigo, ep_voda
-from app.revenue_assurance.parsers.base import get_value, to_decimal, to_text
+from app.revenue_assurance.parsers.base import first_value, get_value, to_decimal, to_text
 from app.revenue_assurance.schemas import SourceKey
 
 INTERPUSH_TO_NAME_HEADER = "To name"
 EP_VODA_REASON_HEADER = "Reason Type"
 PAID_IN_HEADER = "Paid In"
 PAID_IN_REMARK = "Paid In row — not part of cashout recon"
-AR_MERCHPAY = "merchpay"
+AR_MERCHPAY = ar_airteltigo.SERVICE_MERCHPAY
 
 
 def is_internal_interpush(to_name: object, internal_names_lower: list[str]) -> bool:
@@ -62,8 +62,8 @@ def classify_internal(
         if withdrawn is None and paid_in is not None:
             return True, PAID_IN_REMARK
     elif source is SourceKey.AR_AIRTELTIGO:
-        service = to_text(get_value(raw, ar_airteltigo.SERVICE_TYPE_HEADER))
-        if service is not None and service.lower() == AR_MERCHPAY:
+        if ar_airteltigo.service_type(raw) == AR_MERCHPAY:
+            service = to_text(first_value(raw, ar_airteltigo.SERVICE_TYPE_HEADERS))
             return True, f"{service} row — not part of cashout recon"
     return False, ""
 

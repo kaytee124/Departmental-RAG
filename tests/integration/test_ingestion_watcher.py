@@ -117,6 +117,9 @@ def test_autorun_runs_full_pipeline_once(tmp_path, db, recon_tables_clean):
 
     report = Path(run.report_path)
     assert report.is_file()
+    assert run.summary_report_path is None
+    assert run.status_report_path is None
+    assert (run.report_kind or "cashout") == "cashout"
     workbook = load_workbook(report)
     try:
         assert set(workbook.sheetnames) == EXPECTED_SHEETS

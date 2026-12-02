@@ -321,6 +321,11 @@ def generate_report(
                 detail=f"Reconciliation run failed: {exc}",
             ) from exc
 
+        if run.status == "cancelled":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Reconciliation run {run.id} was cancelled before the workbook was written",
+            )
         if not run.report_path or not Path(run.report_path).is_file():
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

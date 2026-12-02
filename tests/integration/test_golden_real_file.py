@@ -51,6 +51,9 @@ RUN_DATE = date(2026, 8, 10)
 # Verified against the workbook's own cached Reconciliation values, except the
 # G column (the template labels those rows but never wired amounts into them)
 # and C9 (recomputed with the corrected join; happens to equal the cached value).
+# G18 is 0: the three Interpay "Airtel" OVA rows (1,030) are the AR cash-ins
+# that E34 totals, so they route to AR by Ref Number and are not "missing in
+# GHIPSS" (an earlier OVA map sent "Airtel" to GHIPSS and double-reported them).
 GOLDEN_CELLS: dict[str, float] = {
     "C5": 9_871_756.50,
     "E8": 9_773_063.11,
@@ -59,7 +62,7 @@ GOLDEN_CELLS: dict[str, float] = {
     "E13": 0.0,
     "C14": 0.0,
     "E17": 9_664_291.90,
-    "G18": 1_030.0,
+    "G18": 0.0,
     "C20": 0.0,
     "E23": 0.0,
     "E24": 0.0,
@@ -114,10 +117,11 @@ def test_golden_row_counts_and_flags(golden_result):
     for record in golden_result.flags:
         by_type[record.flag.value] = by_type.get(record.flag.value, 0) + 1
     # This day's genuine discrepancies: the 9.6M bulk transfer + one TCS row
-    # missing from Interpay; 14 successful Interpay rows absent from their
-    # counterparty files (10 interpush worth 90, 3 ghipss worth 1,030, 1 voda
-    # worth 12 — the G-column amounts). Balanced totals -> no control flag.
-    assert by_type == {"MISSING_IN_INTERPAY": 2, "MISSING_IN_COUNTERPARTY": 14}
+    # missing from Interpay; 12 successful Interpay rows absent from their
+    # counterparty files (10 interpush worth 90, 1 voda worth 12 — the
+    # G-column amounts — and 1 "Airtel" row with no AR cash-in by Ref Number).
+    # Balanced totals -> no control flag.
+    assert by_type == {"MISSING_IN_INTERPAY": 2, "MISSING_IN_COUNTERPARTY": 12}
 
     missing_keys = {f.key for f in golden_result.flags if f.flag.value == "MISSING_IN_INTERPAY"}
     assert missing_keys == {"209477452", "420373948"}
@@ -132,6 +136,8 @@ LIVE_RECON_CELLS = tuple(
 
 # The corrected E24 appends a second term counting TCS failed code 100 (the
 # template counted only 999). C28 also sums check-column 0 as well as #n/a.
+# C5 also accepts the "CONFLICTATGW" spelling later Interpay exports emit.
+C5_EXTRA_TERM = '+SUMIFS(Interpay!R:R,Interpay!W:W,"un-paid",Interpay!X:X,"conflictatgw")'
 E24_EXTRA_TERM = '+SUMIFS(TCS!F:F,TCS!K:K,"success",TCS!H:H,"100")'
 C28_EXTRA_TERM = (
     "-1*SUMIFS('EP Voda- cashout '!I:I,'EP Voda- cashout '!F:F,"
@@ -177,16 +183,18 @@ def _template_recon_formulas() -> dict[str, str]:
 def test_generated_formulas_match_template(report_workbook):
     """The generated Reconciliation formulas are the template's own, verbatim.
 
-    Documented corrections: E24 gains the code-100 term; C28 also matches
-    check-column 0; C20 and E38 are static 0 (GHIPSS BAT / ACCESS out of
-    recon totals). Column G is not written (template never wired those
-    reverse-check amounts).
+    Documented corrections: C5 gains the CONFLICTATGW term; E24 gains the
+    code-100 term; C28 also matches check-column 0; C20 and E38 are static 0
+    (GHIPSS BAT / ACCESS out of recon totals). Column G is not written
+    (template never wired those reverse-check amounts).
     """
     template = _template_recon_formulas()
     recon = report_workbook[RECONCILIATION_SHEET_NAME]
     for cell in LIVE_RECON_CELLS:
         generated = recon[cell].value
-        if cell == "E24":
+        if cell == "C5":
+            assert generated == template[cell] + C5_EXTRA_TERM
+        elif cell == "E24":
             assert generated == template[cell] + E24_EXTRA_TERM
         elif cell == "C28":
             assert generated == template[cell] + C28_EXTRA_TERM

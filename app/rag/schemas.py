@@ -15,6 +15,8 @@ class ChunkRecord:
     access_level: str = "department"
     allowed_roles: tuple[str, ...] = ()
     version: int = 1
+    page: int | None = None
+    section: str | None = None
 
 
 @dataclass
@@ -54,6 +56,8 @@ class SearchResult:
 class SourceRef:
     source: str
     snippet: str
+    page: int | None = None  # 1-based page for paged documents (PDF)
+    section: str | None = None  # heading path, e.g. "4. Finance > 4.2 Tax rules"
 
 
 @dataclass

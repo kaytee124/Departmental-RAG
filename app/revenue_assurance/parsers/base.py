@@ -38,6 +38,10 @@ SYNTHETIC_HEADER_PREFIX = "_col_"
 DUPLICATE_HEADER_MARKER = "__dup_col_"
 HEADER_PROBE_SCAN_ROWS = 15
 
+# One probe set, or several alternatives (an export that changed its header
+# names between releases): the first scanned row satisfying ANY set wins.
+HeaderProbes = frozenset[str] | tuple[frozenset[str], ...]
+
 
 def synthetic_header(position: int) -> str:
     """Key used for a blank-header column at 1-based ``position``."""
@@ -89,17 +93,25 @@ def _is_empty_row(values: tuple[Any, ...] | list[Any] | None) -> bool:
     return all(v is None or (isinstance(v, str) and not v.strip()) for v in values)
 
 
-def _find_header_index(
-    rows: list[tuple[Any, ...] | list[Any]], probes: frozenset[str] | None
-) -> int:
+def _probe_sets(probes: HeaderProbes | None) -> list[set[str]]:
     if not probes:
-        return 0
-    wanted = {probe.strip().lower() for probe in probes if probe.strip()}
+        return []
+    alternatives = probes if isinstance(probes, tuple) else (probes,)
+    wanted: list[set[str]] = []
+    for alternative in alternatives:
+        names = {probe.strip().lower() for probe in alternative if probe.strip()}
+        if names:
+            wanted.append(names)
+    return wanted
+
+
+def _find_header_index(rows: list[tuple[Any, ...] | list[Any]], probes: HeaderProbes | None) -> int:
+    wanted = _probe_sets(probes)
     if not wanted:
         return 0
     for idx, row in enumerate(rows):
         cells = {_cell_text(cell).lower() for cell in row if _cell_text(cell)}
-        if wanted <= cells:
+        if any(names <= cells for names in wanted):
             return idx
     return 0
 
@@ -112,7 +124,7 @@ def _dict_row(headers: list[str], values: tuple[Any, ...] | list[Any]) -> dict[s
 
 def _rows_from_iterator(
     iterator: Iterator[tuple[Any, ...] | list[Any]],
-    header_probes: frozenset[str] | None,
+    header_probes: HeaderProbes | None,
 ) -> list[dict[str, Any]]:
     buffer: list[tuple[Any, ...] | list[Any]] = []
     for idx, row in enumerate(iterator):
@@ -135,7 +147,7 @@ def _rows_from_iterator(
     return records
 
 
-def read_rows(path: Path, *, header_probes: frozenset[str] | None = None) -> list[dict[str, Any]]:
+def read_rows(path: Path, *, header_probes: HeaderProbes | None = None) -> list[dict[str, Any]]:
     """Read the first sheet (xlsx/xls) or a csv file into raw row dicts keyed by header."""
     suffix = path.suffix.lower()
     if suffix == ".csv":
@@ -145,12 +157,12 @@ def read_rows(path: Path, *, header_probes: frozenset[str] | None = None) -> lis
     return _read_xlsx(path, header_probes)
 
 
-def _read_csv(path: Path, header_probes: frozenset[str] | None) -> list[dict[str, Any]]:
+def _read_csv(path: Path, header_probes: HeaderProbes | None) -> list[dict[str, Any]]:
     with path.open(newline="", encoding="utf-8-sig") as fh:
         return _rows_from_iterator(csv.reader(fh), header_probes)
 
 
-def _read_xlsx(path: Path, header_probes: frozenset[str] | None) -> list[dict[str, Any]]:
+def _read_xlsx(path: Path, header_probes: HeaderProbes | None) -> list[dict[str, Any]]:
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
         sheet = workbook.worksheets[0]
@@ -184,7 +196,7 @@ def _xlrd_cell_value(cell: Any, datemode: int) -> Any:
     return text or None
 
 
-def _read_xls(path: Path, header_probes: frozenset[str] | None) -> list[dict[str, Any]]:
+def _read_xls(path: Path, header_probes: HeaderProbes | None) -> list[dict[str, Any]]:
     import xlrd
 
     book = xlrd.open_workbook(path)
@@ -207,6 +219,22 @@ def get_value(row: dict[str, Any], header: str) -> Any:
     wanted = header.strip().lower()
     for key, value in row.items():
         if key.strip().lower() == wanted:
+            return value
+    return None
+
+
+def first_value(row: dict[str, Any], headers: str | tuple[str, ...]) -> Any:
+    """``get_value`` over header aliases: the first alias with a non-empty cell wins.
+
+    Counterparty exports rename columns between releases (GHIPSS shipped
+    "Transaction Amount" in August and "Amount" in November), so parsers list
+    every name they have seen rather than hard-coding one.
+    """
+    if isinstance(headers, str):
+        return get_value(row, headers)
+    for header in headers:
+        value = get_value(row, header)
+        if value not in (None, ""):
             return value
     return None
 
@@ -278,22 +306,23 @@ def parse_counterparty(
     *,
     source: SourceKey,
     key_header: str,
-    status_header: str | None,
-    amount_header: str | None,
+    status_header: str | tuple[str, ...] | None,
+    amount_header: str | tuple[str, ...] | None,
     key_fn: Callable[[dict[str, Any]], str | None] | None = None,
-    header_probes: frozenset[str] | None = None,
+    header_probes: HeaderProbes | None = None,
 ) -> list[CounterpartyRow]:
     """Generic counterparty export -> normalized rows (internal rules applied later).
 
     ``key_fn`` overrides the simple ``key_header`` lookup for sources whose join
     key needs derivation (e.g. Interpush's unnamed column / ``br``-prefixed id).
-    ``header_probes`` skips preamble rows until a row containing every probe
-    header is found.
+    ``status_header`` / ``amount_header`` may list aliases (first non-empty wins,
+    see ``first_value``). ``header_probes`` skips preamble rows until a row
+    containing every header of one probe set is found.
     """
     records: list[CounterpartyRow] = []
     probes = header_probes if header_probes is not None else frozenset({key_header})
     for idx, raw in enumerate(read_rows(path, header_probes=probes), start=2):
-        status_raw = get_value(raw, status_header) if status_header else None
+        status_raw = first_value(raw, status_header) if status_header else None
         key = key_fn(raw) if key_fn is not None else to_key(get_value(raw, key_header))
         records.append(
             CounterpartyRow(
@@ -302,7 +331,7 @@ def parse_counterparty(
                 key=key,
                 status=normalize_status(source, status_raw) if status_header else None,
                 status_raw=to_text(status_raw),
-                amount=to_decimal(get_value(raw, amount_header)) if amount_header else None,
+                amount=to_decimal(first_value(raw, amount_header)) if amount_header else None,
                 raw=raw,
             )
         )

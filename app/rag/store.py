@@ -147,6 +147,48 @@ def _to_retrieved(score: float, p: StoredPoint) -> RetrievedChunk:
     )
 
 
+_UPSERT_SQL = text(
+    """
+    INSERT INTO rag_chunks (
+        document_id, chunk_id, document_key, department_id,
+        access_level, allowed_roles, filename, page, section,
+        content, embedding
+    ) VALUES (
+        :document_id, :chunk_id, :document_key, :department_id,
+        :access_level, :allowed_roles, :filename, :page, :section,
+        :content, CAST(:embedding AS vector)
+    )
+    ON CONFLICT (document_id, chunk_id) DO UPDATE SET
+        document_key = EXCLUDED.document_key,
+        department_id = EXCLUDED.department_id,
+        access_level = EXCLUDED.access_level,
+        allowed_roles = EXCLUDED.allowed_roles,
+        filename = EXCLUDED.filename,
+        page = EXCLUDED.page,
+        section = EXCLUDED.section,
+        content = EXCLUDED.content,
+        embedding = EXCLUDED.embedding
+    """
+)
+
+# pgvector 0.8.0 added iterative index scans.
+_ITERATIVE_SCAN_MIN_VERSION = (0, 8, 0)
+
+
+def _vector_literal(embedding: list[float]) -> str:
+    return "[" + ",".join(str(float(x)) for x in embedding) + "]"
+
+
+def _parse_version(value: str | None) -> tuple[int, ...]:
+    parts: list[int] = []
+    for piece in (value or "").split("."):
+        digits = "".join(ch for ch in piece if ch.isdigit())
+        if not digits:
+            break
+        parts.append(int(digits))
+    return tuple(parts)
+
+
 class PostgresVectorStore:
     """Dense (pgvector) + sparse (Postgres FTS) store on DATABASE_URL."""
 
@@ -155,67 +197,58 @@ class PostgresVectorStore:
         session_factory: Callable[[], Session] | sessionmaker[Session],
         *,
         dims: int = EMBEDDING_DIMS,
+        sparse_fallback: bool = False,
     ) -> None:
         self._session_factory = session_factory
         self._dims = dims
+        self._sparse_fallback = sparse_fallback
+        self._iterative_scan: bool | None = None  # unknown until the first dense search
+
+    def _supports_iterative_scan(self, session: Session) -> bool:
+        if self._iterative_scan is None:
+            version = session.execute(
+                text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
+            ).scalar()
+            self._iterative_scan = _parse_version(version) >= _ITERATIVE_SCAN_MIN_VERSION
+        return self._iterative_scan
 
     def upsert(self, points: list[StoredPoint], *, session: Session | None = None) -> None:
+        """Insert or update a batch of chunks in one round trip (executemany)."""
         if not points:
             return
+        rows: list[dict[str, Any]] = []
+        for p in points:
+            registry_id = p.payload.get("registry_document_id")
+            if registry_id is None:
+                raise ValueError(
+                    "PostgresVectorStore requires payload['registry_document_id'] "
+                    "(rag_documents.id)"
+                )
+            embedding = _normalize_embedding(p.dense, dims=self._dims)
+            roles = p.payload.get("allowed_roles") or None
+            if isinstance(roles, tuple):
+                roles = list(roles)
+            rows.append(
+                {
+                    "document_id": int(registry_id),
+                    "chunk_id": str(p.payload.get("chunk_id", p.point_id)),
+                    "document_key": str(
+                        p.payload.get("document_key", p.payload.get("document_id", ""))
+                    ),
+                    "department_id": str(p.payload.get("department_id", "")),
+                    "access_level": str(p.payload.get("access_level", "department")),
+                    "allowed_roles": roles if roles else None,
+                    "filename": str(p.payload.get("filename", "")),
+                    "page": p.payload.get("page"),
+                    "section": p.payload.get("section"),
+                    "content": str(p.payload.get("text", "")),
+                    "embedding": _vector_literal(embedding),
+                }
+            )
         owns = session is None
         session = session or self._session_factory()
         try:
-            for p in points:
-                registry_id = p.payload.get("registry_document_id")
-                if registry_id is None:
-                    raise ValueError(
-                        "PostgresVectorStore requires payload['registry_document_id'] "
-                        "(rag_documents.id)"
-                    )
-                embedding = _normalize_embedding(p.dense, dims=self._dims)
-                roles = p.payload.get("allowed_roles") or None
-                if isinstance(roles, tuple):
-                    roles = list(roles)
-                session.execute(
-                    text(
-                        """
-                        INSERT INTO rag_chunks (
-                            document_id, chunk_id, document_key, department_id,
-                            access_level, allowed_roles, filename, page, section,
-                            content, embedding
-                        ) VALUES (
-                            :document_id, :chunk_id, :document_key, :department_id,
-                            :access_level, :allowed_roles, :filename, :page, :section,
-                            :content, CAST(:embedding AS vector)
-                        )
-                        ON CONFLICT (document_id, chunk_id) DO UPDATE SET
-                            document_key = EXCLUDED.document_key,
-                            department_id = EXCLUDED.department_id,
-                            access_level = EXCLUDED.access_level,
-                            allowed_roles = EXCLUDED.allowed_roles,
-                            filename = EXCLUDED.filename,
-                            page = EXCLUDED.page,
-                            section = EXCLUDED.section,
-                            content = EXCLUDED.content,
-                            embedding = EXCLUDED.embedding
-                        """
-                    ),
-                    {
-                        "document_id": int(registry_id),
-                        "chunk_id": str(p.payload.get("chunk_id", p.point_id)),
-                        "document_key": str(
-                            p.payload.get("document_key", p.payload.get("document_id", ""))
-                        ),
-                        "department_id": str(p.payload.get("department_id", "")),
-                        "access_level": str(p.payload.get("access_level", "department")),
-                        "allowed_roles": roles if roles else None,
-                        "filename": str(p.payload.get("filename", "")),
-                        "page": p.payload.get("page"),
-                        "section": p.payload.get("section"),
-                        "content": str(p.payload.get("text", "")),
-                        "embedding": "[" + ",".join(str(float(x)) for x in embedding) + "]",
-                    },
-                )
+            session.execute(_UPSERT_SQL, rows)
             if owns:
                 session.commit()
         except Exception:
@@ -255,7 +288,7 @@ class PostgresVectorStore:
         vis_sql, params = visibility_sql(auth)
         params = {
             **params,
-            "embedding": "[" + ",".join(str(float(x)) for x in embedding) + "]",
+            "embedding": _vector_literal(embedding),
             "limit": limit,
         }
         sql = f"""
@@ -269,6 +302,13 @@ class PostgresVectorStore:
         """
         session = self._session_factory()
         try:
+            if self._supports_iterative_scan(session):
+                # With an HNSW index the visibility filter is applied after the
+                # index returns its candidates. A user who may see only a small
+                # part of the corpus would get fewer than `limit` rows; iterative
+                # scan keeps reading the index until the limit is met. SET LOCAL
+                # lasts for this transaction only.
+                session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
             rows = session.execute(text(sql), params).mappings().all()
             return [
                 RetrievedChunk(
@@ -294,11 +334,19 @@ class PostgresVectorStore:
         limit: int,
         auth: RetrievalAuthContext,
     ) -> list[RetrievedChunk]:
+        """Keyword search: chunks that hold every word of the query, best first.
+
+        A question worded differently from the document rarely has all of its
+        words in one chunk, and then this finds nothing. With ``sparse_fallback``
+        the rest of the list, up to ``limit``, is filled with chunks that hold
+        some of the words, ranked the same way, after the full matches.
+        """
         vis_sql, params = visibility_sql(auth)
         params = {**params, "query_text": query, "limit": limit}
-        sql = f"""
-            SELECT chunk_id, document_key, department_id, filename, content,
-                   access_level, page, section,
+        columns = """chunk_id, document_key, department_id, filename, content,
+                   access_level, page, section"""
+        every_word = f"""
+            SELECT {columns},
                    ts_rank_cd(
                        content_tsv,
                        websearch_to_tsquery('english', :query_text)
@@ -309,9 +357,36 @@ class PostgresVectorStore:
             ORDER BY score DESC
             LIMIT :limit
         """
+        # The same words joined by OR. plainto_tsquery drops stop words and
+        # stems, so the two queries agree on what a word is.
+        any_word = f"""
+            WITH q AS (
+                SELECT replace(
+                    plainto_tsquery('english', :query_text)::text, '&', '|'
+                )::tsquery AS query
+            )
+            SELECT {columns}, ts_rank_cd(content_tsv, q.query) AS score
+            FROM rag_chunks, q
+            WHERE content_tsv @@ q.query
+              AND NOT (chunk_id = ANY(CAST(:found AS text[])))
+              AND {vis_sql}
+            ORDER BY score DESC
+            LIMIT :limit
+        """
         session = self._session_factory()
         try:
-            rows = session.execute(text(sql), params).mappings().all()
+            rows = list(session.execute(text(every_word), params).mappings().all())
+            rows = [r for r in rows if float(r["score"] or 0.0) > 0]
+            if self._sparse_fallback and len(rows) < limit:
+                more = session.execute(
+                    text(any_word),
+                    {
+                        **params,
+                        "limit": limit - len(rows),
+                        "found": [str(r["chunk_id"]) for r in rows],
+                    },
+                ).mappings()
+                rows += [r for r in more if float(r["score"] or 0.0) > 0]
             return [
                 RetrievedChunk(
                     chunk_id=str(r["chunk_id"]),
@@ -325,7 +400,6 @@ class PostgresVectorStore:
                     section=r["section"],
                 )
                 for r in rows
-                if float(r["score"] or 0.0) > 0
             ]
         finally:
             session.close()
@@ -352,8 +426,8 @@ def build_point(
             "access_level": chunk.access_level,
             "allowed_roles": list(chunk.allowed_roles),
             "version": chunk.version,
-            "page": None,
-            "section": None,
+            "page": chunk.page,
+            "section": chunk.section,
         },
     )
 
@@ -363,7 +437,10 @@ def create_vector_store(
     *,
     session_factory: Callable[[], Session] | sessionmaker[Session] | None = None,
     dims: int = EMBEDDING_DIMS,
+    sparse_fallback: bool = False,
 ) -> InMemoryVectorStore | PostgresVectorStore:
+    """``sparse_fallback`` only concerns Postgres: the in-memory store's keyword
+    search already ranks chunks that hold some of the query's words."""
     mode = (backend or "postgres").strip().lower()
     if mode in {"memory", ":memory:", "mem"}:
         return InMemoryVectorStore()
@@ -373,4 +450,4 @@ def create_vector_store(
         from app.db.session import SessionLocal
 
         session_factory = SessionLocal
-    return PostgresVectorStore(session_factory, dims=dims)
+    return PostgresVectorStore(session_factory, dims=dims, sparse_fallback=sparse_fallback)

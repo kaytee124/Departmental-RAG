@@ -47,7 +47,7 @@ def test_local_sentence_transformer_provider_mocked(monkeypatch: pytest.MonkeyPa
             return np.asarray([[0.1] * 384 for _ in texts], dtype=float)
 
     fake_st = MagicMock()
-    fake_st.SentenceTransformer = lambda _name: _FakeModel()
+    fake_st.SentenceTransformer = lambda _name, **_kwargs: _FakeModel()
     monkeypatch.setitem(__import__("sys").modules, "sentence_transformers", fake_st)
 
     provider = LocalSentenceTransformerProvider(model_name="fake-mini")
@@ -125,3 +125,50 @@ def test_ask_mode_refuses_without_context(tmp_path: Path) -> None:
     assert "couldn't find enough information" in answer.answer.lower()
     assert answer.sources == []
     claude.generate.assert_not_called()
+
+
+def test_filter_relevant_reuses_passed_query_embedding() -> None:
+    """Relevance filter must not re-embed the query when retrieve already did."""
+
+    class RecordingEmbedder:
+        def __init__(self) -> None:
+            self.embed_calls: list[str] = []
+            self.embed_many_calls: list[list[str]] = []
+
+        @property
+        def dims(self) -> int:
+            return 2
+
+        def embed(self, text: str) -> list[float]:
+            self.embed_calls.append(text)
+            return [1.0, 0.0]
+
+        def embed_many(self, texts: list[str]) -> list[list[float]]:
+            self.embed_many_calls.append(list(texts))
+            return [[1.0, 0.0] for _ in texts]
+
+    from app.rag.schemas import SearchHit
+
+    embedder = RecordingEmbedder()
+    rag = RAGService(
+        store=InMemoryVectorStore(),
+        embedder=embedder,
+        retriever=HybridRetriever(InMemoryVectorStore(), embedder),
+        claude=MagicMock(spec=MockClaudeClient),
+        documents_root=Path("."),
+        min_relevance_score=0.05,
+    )
+    hits = [
+        SearchHit(
+            document_id="d1",
+            chunk_id="c1",
+            filename="policy.md",
+            content="annual leave days",
+            score=0.9,
+            department_id="hr",
+        )
+    ]
+    kept = rag._filter_relevant("annual leave", hits, query_embedding=[1.0, 0.0])
+    assert kept
+    assert embedder.embed_calls == []
+    assert embedder.embed_many_calls == [["annual leave days"]]

@@ -89,6 +89,8 @@ class DepartmentRouter:
         user_id: int | None = None,
         permissions: list[str] | None = None,
         role_name: str | None = None,
+        llm: str | None = None,
+        top_k: int | None = None,
     ) -> AgentQueryResponse:
         agent = self.get_agent(department, db=db)
         if isinstance(agent, RAGAgent):
@@ -98,5 +100,7 @@ class DepartmentRouter:
                 user_id=user_id,
                 permissions=permissions,
                 role_name=role_name,
+                llm=llm,
+                top_k=top_k,
             )
         return agent.handle(query, claude_mocked=self._claude_mocked)

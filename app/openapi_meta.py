@@ -24,14 +24,27 @@ departments (`finance`, `revenue_assurance`, `hr`, `bd`, `compliance`, `audit`).
 | UI button | Endpoint | Notes |
 |-----------|----------|------|
 | **Search** | `POST /knowledge/{department}/search` | No LLM — passages only |
-| **Ask** | `POST /knowledge/{department}/ask` | Retrieve then optional Claude (document-grounded) |
-| **Generate** | `POST /departments/{department}/generate` | Only `finance` + `revenue_assurance` |
+| **Ask** | `POST /knowledge/{department}/ask` | Retrieve then Claude; **plain text or PDF/DOCX** |
+| **Generate** | `POST /departments/{department}/generate` | finance + RA only (RA → Excel) |
+
+**Ask — text or file (Phase 5).** The output format is inferred from the prompt wording.
+Default is plain text in `response`. If the user asks for a report/document
+(*"write this up as a PDF report"*, *"give me a Word document"*), the grounded answer
+is rendered to a narrative **PDF** or **DOCX**: `output_kind` is `pdf`/`docx` and
+`artifact.download_url` → `GET /knowledge/{department}/artifacts/download?path=…`
+(same bearer token; department-scoped). Refusals never produce a file.
 
 **Generate**
 - `revenue_assurance` — runs cashout recon; response includes `report_download_path`
-  (e.g. `/revenue-assurance/reconciliation/runs/{id}/report`).
+  (e.g. `/revenue-assurance/reconciliation/runs/{id}/report`) for the Excel workbook.
 - `finance` — **501** until finance report generation exists.
 - Other departments — **404**.
+
+**Revenue Assurance Layer 2 (Phase 5).** After Generate, analysts can call
+`POST /revenue-assurance/reconciliation/runs/{id}/explain` (batch write-up of all flags)
+or `POST .../runs/{id}/ask` (free-form question). Both retrieve RA policy passages from
+the indexed Knowledge folder **before** Claude explains the deterministic flags, cite the
+policy filenames, and can return a narrative PDF/DOCX. Claude never re-matches or scores.
 
 **Superadmin** (`department` null) manages users, roles, and departments via
 `/auth/admin/*` and cannot call department-scoped agent/Knowledge/Generate routes
@@ -41,8 +54,11 @@ as themselves.
 1. Index Knowledge folders (ops): `uv run python scripts/index_rag_knowledge.py`
 2. Log in as a user in that department (e.g. HR User).
 3. **Search** — find source passages without generation.
-4. **Ask** — same retrieval, then Claude answers only from those passages.
+4. **Ask** — same retrieval, then Claude answers only from those passages
+   (add "as a PDF report" / "as a Word document" to get a file).
 5. **Generate** (finance / RA only) — report facade above.
+6. **RA only:** `.../runs/{id}/explain` or `.../runs/{id}/ask` for policy-grounded
+   explanations of the recon flags.
 
 **Query scope guards (Search / Ask)**
 - Off-topic / general knowledge is blocked
@@ -69,8 +85,19 @@ as themselves.
 - Body: `{"run_date":"2026-08-10"}` or `{}`
 - Success: `run_id`, `status`, `report_available`, `report_download_path`
 
+**Sample Ask (file)**
+- Body: `{"query":"Summarise our leave policy as a PDF report"}`
+- Success: `output_kind: "pdf"`, `artifact: {filename, content_type, s3_path, download_url}`
+
+**Sample RA ask on a run**
+- Path: `/revenue-assurance/reconciliation/runs/42/ask`
+- Body: `{"query":"Why are transactions missing in Interpay? Write it up as a Word document."}`
+- Success: `response`, `citations[]` (policy filenames), `flag_types[]`,
+  `output_kind: "docx"`, `artifact`
+
 Local embeddings default to Sentence Transformers
 (`RAG_EMBEDDER_MODE=sentence_transformers`). See `LOCAL_DOCUMENT_INTELLIGENCE.md`.
+Claude: `CLAUDE_CLIENT_MODE=mock` (default) or `live` with `ANTHROPIC_API_KEY`.
 
 ---
 
@@ -151,6 +178,9 @@ OPENAPI_TAGS: list[dict[str, str]] = [
             "**Document intelligence (Search / Ask for every rag_enabled department).** "
             "Wire UI **Search** → `POST /knowledge/{department}/search` (no LLM; passages). "
             "Wire UI **Ask** → `POST /knowledge/{department}/ask` (RAG retrieve then Claude). "
+            "Ask returns plain text by default, or a narrative **PDF/DOCX** artifact when the "
+            "prompt asks for a report/document (`output_kind`, `artifact.download_url` → "
+            "`GET /knowledge/{department}/artifacts/download`). "
             "All seeded departments have `rag_enabled`. "
             "Requires matching JWT department + `{department}.read`. "
             "Off-topic / cross-dept queries: Search → 400; Ask → refuse text without Claude. "
@@ -181,8 +211,15 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         "name": "revenue-assurance",
         "description": (
             "Ops reconciliation against the staged incoming folder. "
-            "`POST /run` with optional `run_date`; list/get runs; download `.xlsx` with "
-            "`revenue_assurance.generate_reports`. "
+            "`POST /run` with optional `run_date` and `report_kind` "
+            "(`cashout` | `summary` | `status_update` — exactly one workbook). "
+            "Matching/flags always run; Sheet1 has the same exception pastes. "
+            "Download via `GET /runs/{id}/report`, `.../reports/summary`, or "
+            "`.../reports/status-update`. BP/BluPay cells are blank on OVA reports. "
+            "(all with `revenue_assurance.read` or `analyze`). "
+            "**Layer 2 (Phase 5):** `POST /runs/{id}/explain` and `POST /runs/{id}/ask` — "
+            "RA policy passages are retrieved from Knowledge before Claude explains the "
+            "deterministic flags; plain text or narrative PDF/DOCX. "
             '**Sample run input:** `{"run_date":"2026-08-10"}`. '
             "**Sample run output:** `status`, `flags_summary`, "
             "`totals.reconciliation`, `files[]`."

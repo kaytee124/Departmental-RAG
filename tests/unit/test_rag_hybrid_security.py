@@ -87,7 +87,7 @@ def test_hybrid_retrieve_and_answer_with_citations(tmp_path: Path) -> None:
     hr_auth_chunks = retriever.retrieve(
         "gifts pre-approval",
         RetrievalAuthContext(1, "hr", ("hr.read",), "User"),
-    )
+    ).chunks
     assert all(c.department_id == "hr" or c.access_level == "public" for c in hr_auth_chunks)
     assert not any(c.department_id == "compliance" for c in hr_auth_chunks)
 

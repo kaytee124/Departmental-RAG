@@ -141,7 +141,8 @@ def start_watcher(settings: Settings) -> ReconciliationWatcher:
         logger.exception("initial reconciliation scan failed")
 
     observer = Observer()
-    observer.schedule(IncomingFolderHandler(settings), str(incoming), recursive=False)
+    # recursive: exports are usually staged in a per-date batch folder (incoming/06.11.2026/).
+    observer.schedule(IncomingFolderHandler(settings), str(incoming), recursive=True)
     observer.daemon = True
     observer.start()
 

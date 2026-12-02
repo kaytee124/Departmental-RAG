@@ -20,6 +20,16 @@ class LocalIdentityProvider(IdentityProvider):
             .options(joinedload(User.role), joinedload(User.department_rel))
             .where(User.email == credentials.email.lower())
         )
+        if user is not None:
+            # Password hashing is hundreds of milliseconds of CPU; do not keep a
+            # pooled connection idle in transaction for it (a login burst would
+            # otherwise exhaust the pool). The instance keeps its loaded state.
+            db.expunge(user)
+            if user.role is not None:
+                db.expunge(user.role)
+            if user.department_rel is not None:
+                db.expunge(user.department_rel)
+        db.rollback()
         if user is None or not verify_password(credentials.password, user.hashed_password):
             raise InvalidCredentialsError()
         if not user.is_active:

@@ -20,10 +20,22 @@ os.environ.setdefault("JWT_SECRET", "test-secret-phase2-must-be-32bytes!!")
 os.environ.setdefault("BOOTSTRAP_ADMIN_PASSWORD", "ChangeMeAdmin123!")
 os.environ.setdefault("AUTH_PROVIDER_MODE", "local")
 os.environ.setdefault("CLAUDE_CLIENT_MODE", "mock")
+# CI/unit tests must not call a live Ollama server when Ask runs.
+os.environ.setdefault("ASK_LLM_DEFAULT", "claude")
 os.environ.setdefault("RAG_VECTOR_BACKEND", "memory")
 os.environ.setdefault("RAG_EMBEDDER_MODE", "hash")
 os.environ.setdefault("RAG_EMBEDDING_DIMS", "384")
 os.environ.setdefault("RAG_MIN_RELEVANCE_SCORE", "0.05")
+# Knowledge folder watcher must not scan the real tree during unit tests.
+os.environ.setdefault("RAG_SCAN_ENABLED", "false")
+# A local .env may switch these on. The reranker model would be downloaded and would
+# reorder what the tests assert on; the other two change which chunks a search returns.
+os.environ.setdefault("RAG_RERANKER_MODE", "lexical")
+os.environ.setdefault("RAG_SPARSE_FALLBACK", "false")
+os.environ.setdefault("RAG_COMPACT_TABLES", "false")
+# Tests share one database: the app executor must not poll it for queued runs
+# that a test seeded on purpose (pickup is exercised explicitly instead).
+os.environ.setdefault("RECON_QUEUE_POLL_SECONDS", "0")
 
 from app.core.config import get_settings  # noqa: E402
 from app.core.security import hash_password  # noqa: E402

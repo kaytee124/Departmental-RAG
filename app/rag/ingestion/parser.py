@@ -1,41 +1,26 @@
-"""Parse supported Knowledge-folder documents to plain text."""
+"""Whole-document text for supported Knowledge-folder files.
+
+The indexer reads documents page by page through ``page_source``; this module
+keeps the simple "give me the text" entry point for callers that want one string.
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-SUPPORTED_SUFFIXES = {".txt", ".md", ".pdf", ".docx"}
+from app.core.config import Settings, get_settings
+from app.rag.ingestion.page_source import SUPPORTED_SUFFIXES, open_page_source
+
+__all__ = ["SUPPORTED_SUFFIXES", "parse_file"]
 
 
-def parse_file(path: Path) -> str:
-    suffix = path.suffix.lower()
-    if suffix in {".txt", ".md"}:
-        return path.read_text(encoding="utf-8", errors="replace")
-    if suffix == ".pdf":
-        return _parse_pdf(path)
-    if suffix == ".docx":
-        return _parse_docx(path)
-    raise ValueError(f"Unsupported document type: {suffix}")
-
-
-def _parse_pdf(path: Path) -> str:
-    try:
-        from pypdf import PdfReader
-    except ImportError as exc:  # pragma: no cover
-        raise RuntimeError("pypdf is required to parse PDF knowledge files") from exc
-    reader = PdfReader(str(path))
-    parts: list[str] = []
-    for page in reader.pages:
-        text = page.extract_text() or ""
-        if text.strip():
-            parts.append(text)
-    return "\n\n".join(parts)
-
-
-def _parse_docx(path: Path) -> str:
-    try:
-        from docx import Document
-    except ImportError as exc:  # pragma: no cover
-        raise RuntimeError("python-docx is required to parse DOCX knowledge files") from exc
-    doc = Document(str(path))
-    return "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+def parse_file(path: Path, *, settings: Settings | None = None) -> str:
+    """Return the document as one string. Avoid for very large PDFs."""
+    cfg = settings or get_settings()
+    source = open_page_source(
+        path,
+        pdf_backend=cfg.rag_pdf_backend,
+        cache_dir=cfg.rag_page_cache_dir,
+        engine=cfg.rag_pdf_engine,
+    )
+    return "\n\n".join(page.text.strip() for page in source.pages())

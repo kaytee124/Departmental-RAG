@@ -64,6 +64,8 @@ def query_agent(
             user_id=user.id,
             permissions=permissions,
             role_name=role_name,
+            llm=body.llm,
+            top_k=body.top_k,
         )
     except UnknownDepartmentError as exc:
         raise HTTPException(

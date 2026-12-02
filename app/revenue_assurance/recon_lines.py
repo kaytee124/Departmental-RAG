@@ -45,6 +45,8 @@ CONTROL_TOLERANCE = Decimal("0.005")
 # Raw Interpay status text used by the template's own filter criteria.
 IP_STATUS_SUCCESS = "success"
 IP_STATUS_CONFLICT = "conflict at gateway"
+# Interpay exports have shipped both spellings of the conflict status.
+IP_STATUS_CONFLICT_ALIASES: tuple[str, ...] = (IP_STATUS_CONFLICT, "conflictatgw")
 IP_PAID = "paid"
 IP_UNPAID = "un-paid"
 
@@ -53,6 +55,10 @@ def _lower(value: Any) -> str:
     if value is None:
         return ""
     return str(value).strip().lower()
+
+
+def is_ip_conflict(status_raw: Any) -> bool:
+    return _lower(status_raw) in IP_STATUS_CONFLICT_ALIASES
 
 
 @dataclass
@@ -131,8 +137,17 @@ class ReconLines:
         }
 
 
-def _interpay_total(interpay_rows: list[InterpayRow]) -> Decimal:
-    """C5: Paid+SUCCESS plus Un-Paid+CONFLICT AT GATEWAY (template's two SUMIFS)."""
+def _interpay_total(
+    interpay_rows: list[InterpayRow],
+    ova_map: dict[str, list[str]] | None = None,
+    *,
+    weekly: bool = False,
+) -> Decimal:
+    """C5: Paid+SUCCESS plus Un-Paid+CONFLICT AT GATEWAY (template's two SUMIFS).
+
+    Weekly rule: conflict rows routed to GHIPSS (by OVA Name) are excluded —
+    the weekly recon only looks at GHIPSS success on both sides.
+    """
     total = ZERO
     for row in interpay_rows:
         if row.net_to_customer is None:
@@ -140,7 +155,14 @@ def _interpay_total(interpay_rows: list[InterpayRow]) -> Decimal:
         is_paid = _lower(get_value(row.raw, interpay.IS_PAID_HEADER))
         status = _lower(row.status_raw)
         paid_success = is_paid == IP_PAID and status == IP_STATUS_SUCCESS
-        unpaid_conflict = is_paid == IP_UNPAID and status == IP_STATUS_CONFLICT
+        unpaid_conflict = is_paid == IP_UNPAID and is_ip_conflict(status)
+        if (
+            unpaid_conflict
+            and weekly
+            and ova_map is not None
+            and map_ova_to_source(row.ova_name, ova_map) is SourceKey.GHIPSS
+        ):
+            continue
         if paid_success or unpaid_conflict:
             total += row.net_to_customer
     return total
@@ -170,23 +192,46 @@ def _negative_transfer_totals(
     return total, missing
 
 
-def _ghipss_totals(outcome: SourceMatchOutcome) -> tuple[Decimal, Decimal]:
-    """E17: matched SUCCESS / CONFLICT AT GATEWAY. C20 is always 0.
+def _ghipss_totals(
+    outcome: SourceMatchOutcome, *, weekly: bool = False
+) -> tuple[Decimal, Decimal, list[FlagRecord]]:
+    """E17: matched SUCCESS (+ CONFLICT AT GATEWAY on daily runs). C20 is always 0.
 
+    Weekly runs count success only; each matched conflict row gets a
+    CONFLICT_AT_GATEWAY flag (and a Sheet1 line) instead of being totalled.
     Unmatched GHIPSS BAT (settlement/fund movement) stays on the GHIPSS sheet
     and Sheet1; it is not added to the Interpay column.
     """
     total = ZERO
+    conflicts: list[FlagRecord] = []
     for row in outcome.rows:
         if row.amount is None:
             continue
         matched_ip = outcome.row_matches.get(row.row_number)
-        if matched_ip is not None and _lower(matched_ip.status_raw) in (
-            IP_STATUS_SUCCESS,
-            IP_STATUS_CONFLICT,
-        ):
+        if matched_ip is None:
+            continue
+        ip_status = _lower(matched_ip.status_raw)
+        if ip_status == IP_STATUS_SUCCESS:
             total += row.amount
-    return total, ZERO
+        elif is_ip_conflict(ip_status):
+            if not weekly:
+                total += row.amount
+                continue
+            conflicts.append(
+                FlagRecord(
+                    flag=FlagType.CONFLICT_AT_GATEWAY,
+                    detail=(
+                        f"GHIPSS {row.key} is {matched_ip.status_raw} in Interpay "
+                        f"(row {matched_ip.row_number}); excluded from the weekly totals"
+                    ),
+                    source=SourceKey.GHIPSS.value,
+                    key=row.key,
+                    row_number=row.row_number,
+                    amount=str(row.amount),
+                )
+            )
+            outcome.row_flags.setdefault(row.row_number, []).append(FlagType.CONFLICT_AT_GATEWAY)
+    return total, ZERO, conflicts
 
 
 def _tcs_totals(outcome: SourceMatchOutcome) -> tuple[Decimal, Decimal]:
@@ -240,8 +285,8 @@ def _ar_total(outcome: SourceMatchOutcome) -> Decimal:
     for row in outcome.rows:
         if row.amount is None:
             continue
-        service = _lower(get_value(row.raw, ar_airteltigo.SERVICE_TYPE_HEADER))
-        if service != "cashin" or _lower(row.status_raw) != "ts":
+        service = ar_airteltigo.service_type(row.raw)
+        if service != ar_airteltigo.SERVICE_CASHIN or _lower(row.status_raw) != "ts":
             continue
         total += row.amount
     return total
@@ -278,6 +323,8 @@ def compute_recon_lines(
     interpay_rows: list[InterpayRow],
     outcomes: dict[SourceKey, SourceMatchOutcome],
     ova_map: dict[str, list[str]],
+    *,
+    weekly: bool = False,
 ) -> tuple[ReconLines, list[FlagRecord]]:
     interpush_total, interpush_missing = _negative_transfer_totals(
         outcomes[SourceKey.INTERPUSH], interpush.TYPE_HEADER
@@ -285,13 +332,15 @@ def compute_recon_lines(
     ep_remit_total, ep_remit_missing = _negative_transfer_totals(
         outcomes[SourceKey.EP_REMIT], ep_remit.TYPE_HEADER
     )
-    ghipss_total, ghipss_missing = _ghipss_totals(outcomes[SourceKey.GHIPSS])
+    ghipss_total, ghipss_missing, conflict_flags = _ghipss_totals(
+        outcomes[SourceKey.GHIPSS], weekly=weekly
+    )
     tcs_success_total, tcs_failed_ip_success = _tcs_totals(outcomes[SourceKey.TCS])
     voda_total, voda_missing, voda_duplicates = _ep_voda_totals(outcomes[SourceKey.EP_VODA])
     reverse = _reverse_totals(interpay_rows, outcomes, ova_map)
 
     lines = ReconLines(
-        interpay_total=_interpay_total(interpay_rows),
+        interpay_total=_interpay_total(interpay_rows, ova_map, weekly=weekly),
         interpush_total=interpush_total,
         interpush_missing_in_ip=interpush_missing,
         ip_missing_in_interpush=reverse[SourceKey.INTERPUSH],
@@ -310,7 +359,7 @@ def compute_recon_lines(
         access_bat=ZERO,
     )
 
-    flags: list[FlagRecord] = []
+    flags: list[FlagRecord] = list(conflict_flags)
     if abs(lines.difference) > CONTROL_TOLERANCE:
         flags.append(
             FlagRecord(

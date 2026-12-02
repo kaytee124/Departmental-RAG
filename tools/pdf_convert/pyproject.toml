@@ -1,0 +1,65 @@
+[project]
+name = "pdf-convert"
+version = "0.1.0"
+description = "Standalone PDF -> per-page Markdown converter that fills the RAG page cache"
+requires-python = ">=3.12,<3.13"
+# This environment is deliberately separate from the backend. It holds the
+# licence-restricted pieces (see LOCAL_DOCUMENT_INTELLIGENCE.md):
+#   marker-pdf  code Apache-2.0 (marker-pdf, surya-ocr, indra-ocr, pdftext).
+#               The model weights it downloads are not:
+#               - Indra OCR (layout and OCR, used by both modes): modified
+#                 OpenRAIL-M, free for research, personal use and startups
+#                 under $20M funding/revenue, not for a service competing
+#                 with Datalab's API
+#               - Surya (the VLM that mode `balanced` adds): modified AI Pubs
+#                 Open RAIL-M, free for research, personal use and startups
+#                 under $5M funding/revenue
+#   pymupdf     AGPL-3.0 or Artifex commercial licence
+# Nothing here is imported by `app`, and `app` is never imported from here.
+dependencies = [
+    "marker-pdf>=2.2.0",
+    "pymupdf>=2.1",
+    # Imported directly by the converter core (page count, ink check, page
+    # rendering for the VLM). All three are permissively licensed.
+    "pypdfium2>=5.0",
+    "numpy>=2.0",
+    "pillow>=10.0",
+]
+
+[project.scripts]
+pdf-convert = "pdf_convert.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+# Only bench.py needs these: scoring (rapidfuzz), memory sampling (psutil) and
+# pypdf for the baseline arm. pypdf is pinned to the version in the backend's
+# lockfile, because that arm measures what the backend does by default.
+bench = [
+    "rapidfuzz>=3.9",
+    "psutil>=6.0",
+    "pypdf==6.18.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "bench"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pdf_convert"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "."]

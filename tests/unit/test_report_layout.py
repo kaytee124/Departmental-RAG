@@ -17,7 +17,7 @@ from app.revenue_assurance.schemas import (
 )
 from openpyxl import load_workbook
 
-from tests.fixtures.reconciliation.builders import write_fixture_set
+from tests.fixtures.reconciliation.builders import EXPECTED_RECON_CELLS, write_fixture_set
 
 
 def test_interpay_drops_sr_and_voda_reference_is_column_e(tmp_path: Path) -> None:
@@ -118,5 +118,73 @@ def test_interpay_drops_sr_and_voda_reference_is_column_e(tmp_path: Path) -> Non
         assert voda_cached["M4"].value == "#N/A"
         assert voda_cached["N4"].value == "#N/A"
         assert voda_cached["O4"].value == "#N/A"
+    finally:
+        cached.close()
+
+
+def test_november_export_shapes_land_on_template_columns(tmp_path: Path) -> None:
+    """06.11.2026 exports: Interpush CSV with two unnamed columns, GHIPSS with renamed
+    columns. The sheet layout (and so the Reconciliation SUMIFS) must not move."""
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    staged = {
+        SourceKey(key): path for key, path in write_fixture_set(incoming, layout="2026-11").items()
+    }
+    result = reconcile_files(staged, Settings())
+    # Same transactions as the August set -> same line items.
+    assert result.lines.cells() == {
+        cell: pytest.approx(value) for cell, value in EXPECTED_RECON_CELLS.items()
+    }
+
+    report = tmp_path / "report_nov.xlsx"
+    build_report(
+        report,
+        run_date=date(2026, 11, 6),
+        interpay_rows=result.interpay_rows,
+        outcomes=result.outcomes,
+        lines=result.lines,
+        flags=result.flags,
+    )
+    workbook = load_workbook(report)
+    try:
+        push = workbook[SHEET_NAMES[SourceKey.INTERPUSH]]
+        assert [push[f"{c}1"].value for c in "ABCDEF"] == [
+            "Id",
+            "External id",
+            None,
+            "Date",
+            "Status",
+            "Type",
+        ]
+        assert push["AX1"].value == "Amount"
+        assert push["AY1"].value == "Currency"
+        assert push["AZ1"].value == "INTERPAY"
+        assert push["C2"].value == 9001
+        assert push["E2"].value == "Successful"
+        assert push["F2"].value == "Transfer"
+        assert push["AX2"].value == -100
+        header_cells = [push.cell(1, i).value for i in range(1, push.max_column + 1)]
+        assert header_cells.count("Amount") == 1  # extra blank raw column D was dropped
+
+        ghipss = workbook[SHEET_NAMES[SourceKey.GHIPSS]]
+        assert [ghipss[f"{c}1"].value for c in "ABCF"] == [
+            "Reference",
+            "Institution Code",
+            "Institution Name",
+            "Transaction Amount",
+        ]
+        assert ghipss["B2"].value == "300591"
+        assert ghipss["C2"].value == "MTN"
+        assert ghipss["F2"].value == 10  # "10.00" text -> number so SUMIFS can add it
+    finally:
+        workbook.close()
+
+    cached = load_workbook(report, data_only=True)
+    try:
+        recon_cached = cached["Reconciliation "]
+        for cell in ("E8", "E17", "C5", "E39"):
+            assert recon_cached[cell].value == pytest.approx(
+                EXPECTED_RECON_CELLS[cell], abs=0.01
+            ), cell
     finally:
         cached.close()

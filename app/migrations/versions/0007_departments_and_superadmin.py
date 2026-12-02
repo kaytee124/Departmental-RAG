@@ -110,8 +110,8 @@ def upgrade() -> None:
     conn.execute(
         sa.text(
             "INSERT INTO permissions (key, description) "
-            "SELECT :key, :description WHERE NOT EXISTS ("
-            "SELECT 1 FROM permissions WHERE key = :key)"
+            "SELECT CAST(:key AS VARCHAR), CAST(:description AS VARCHAR) "
+            "WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE key = :key)"
         ),
         {
             "key": "admin.departments.manage",

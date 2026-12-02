@@ -18,7 +18,7 @@ from app.auth import get_identity_provider, rbac_service
 from app.auth.base import IdentityProvider
 from app.core.config import Settings, get_settings
 from app.core.security import decode_token
-from app.db.session import get_db
+from app.db.session import SessionLocal, get_db
 from app.integrations.claude.client import ClaudeClient, get_claude_client
 from app.models.user import User
 
@@ -61,7 +61,6 @@ def get_idp() -> IdentityProvider:
 
 def get_current_user(
     request: Request,
-    db: DbSession,
     credentials: Annotated[
         HTTPAuthorizationCredentials | None,
         Depends(bearer_scheme),
@@ -87,11 +86,17 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-    user = db.scalar(
-        select(User)
-        .options(joinedload(User.role), joinedload(User.department_rel))
-        .where(User.id == user_id)
-    )
+    # Load the user in a session of its own and hand back a detached instance
+    # (role + department eagerly loaded). The request's session therefore does
+    # not open a transaction here, so no pooled connection sits "idle in
+    # transaction" while this request waits for its next request-pool thread —
+    # the convoy that exhausted the pool under load.
+    with SessionLocal() as auth_db:
+        user = auth_db.scalar(
+            select(User)
+            .options(joinedload(User.role), joinedload(User.department_rel))
+            .where(User.id == user_id)
+        )
     if user is None or not user.is_active:
         logger.info(
             "auth denied",
@@ -136,9 +141,21 @@ def require_department(expected: str, user: User) -> None:
         )
 
 
+def _release_connection(db: Session) -> None:
+    """End the implicit read transaction so the connection returns to the pool.
+
+    Dependency hops and the endpoint body run on separate request-pool threads;
+    a connection held across the gap is idle in transaction and unavailable to
+    everyone else. Nothing is loaded into the session at this point, so there is
+    no instance state to expire.
+    """
+    db.rollback()
+
+
 def require_permission(permission_key: str) -> Callable[..., User]:
     def _dependency(request: Request, db: DbSession, user: CurrentUser) -> User:
         granted = rbac_service.role_has_permission(db, user.role_id, permission_key)
+        _release_connection(db)
         if not granted:
             logger.info(
                 "auth denied",
@@ -166,8 +183,10 @@ def require_any_permission(*permission_keys: str) -> Callable[..., User]:
     def _dependency(request: Request, db: DbSession, user: CurrentUser) -> User:
         for permission_key in permission_keys:
             if rbac_service.role_has_permission(db, user.role_id, permission_key):
+                _release_connection(db)
                 request.state.permission_checked = permission_key
                 return user
+        _release_connection(db)
         logger.info(
             "auth denied",
             extra={

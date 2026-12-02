@@ -21,7 +21,11 @@ class RagDocument(Base):
     access_level: Mapped[str] = mapped_column(String(32), nullable=False, default="department")
     allowed_roles: Mapped[str | None] = mapped_column(Text, nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    # pending | indexing | indexed | needs_conversion | failed
     index_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    # Hash of the pipeline that produced the chunks (parser/engine, chunk settings,
+    # embedding model). NULL on rows indexed before this column existed.
+    index_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
     chunk_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

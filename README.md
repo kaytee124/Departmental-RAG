@@ -29,8 +29,8 @@ FastAPI backend for the Enterprise AI Platform.
 cp .env.example .env
 uv sync --group dev
 
-# Start Postgres
-docker compose -f deployment/docker/docker-compose.local.yml up -d postgres
+# Start Postgres + Ollama (Ask model pulled by ollama-init / up.ps1)
+docker compose -f deployment/docker/docker-compose.local.yml up -d postgres ollama
 
 # Migrate (permission catalog + starter User/Manager roles)
 uv run alembic upgrade head
@@ -69,8 +69,15 @@ Authoritative paths (no `/api/v1` prefix):
 - `POST /auth/admin/roles/{id}/apply-template` body: `{"template":"finance_fullaccess"}`
 - `DELETE /auth/admin/roles/{id}/permissions/{permission_key}`
 - `POST /agents/{department}/query`
-- `POST /revenue-assurance/reconciliation/run`, `GET .../runs`, `GET .../runs/{id}`,
-  `GET .../runs/{id}/report`
+- `POST /revenue-assurance/reconciliation/run` (**202**, runs in the background — poll
+  `GET .../runs/{id}` until `completed | failed | cancelled`; send `"wait": true` for the
+  synchronous 201), `POST .../runs/{id}/cancel` (stop a running run), `GET .../runs`,
+  `GET .../runs/{id}`, `GET .../runs/{id}/report`,
+  `GET .../runs/{id}/reports/summary`, `GET .../runs/{id}/reports/status-update`
+- `POST/GET /assistant/conversations`, `GET/PATCH/DELETE .../{id}`,
+  `POST .../{id}/messages` (ask; a failed model/RAG call is stored as a reply with
+  `status: failed`), `POST .../{id}/messages/{user_message_id}/retry` (re-answer without
+  retyping; idempotent once a reply completed)
 
 Departments live in the database (seeded: `finance`, `revenue_assurance`, `hr`, `bd`,
 `compliance`, `audit`). Superadmin can add more; new `rag_enabled` departments get
@@ -80,7 +87,10 @@ RAG Knowledge for departments with `rag_enabled` (seeded for `hr`, `bd`, `compli
 
 - **Search Mode (no LLM):** `POST /knowledge/{department}/search`
 - **Ask Mode:** `POST /knowledge/{department}/ask` or `POST /agents/{department}/query`
-  (requires `{department}.read`; returns citations from indexed Knowledge)
+  (requires `{department}.read`; returns citations from indexed Knowledge).
+  Broad inventory questions (“What are the key policies I should know?”, list/show
+  policies) use a **catalog** path that returns Knowledge titles (`stop_reason=catalog`)
+  instead of relying on chunk retrieval luck.
 
 Index docs (re-run after changing `RAG_EMBEDDER_MODE` or model):
 
@@ -94,6 +104,18 @@ Default embeddings are **local Sentence Transformers**
 Vector backend defaults to Postgres pgvector + FTS (`RAG_VECTOR_BACKEND=postgres` on
 `DATABASE_URL`). Use `RAG_VECTOR_BACKEND=memory` for offline unit tests. See
 [LOCAL_DOCUMENT_INTELLIGENCE.md](LOCAL_DOCUMENT_INTELLIGENCE.md) and [PHASE4_ADDON.md](PHASE4_ADDON.md).
+
+**Ask first-hit latency:** API boot warms MiniLM (+ CrossEncoder when
+`RAG_RERANKER_MODE=cross_encoder`) in a background thread so the first Knowledge Ask
+does not pay cold model load. After warmup, empty-hit Ask is mostly embed + DB; with
+hits and `ASK_LLM_DEFAULT=ollama`, CPU generation on `qwen2.5:7b` is the remaining
+floor. Compose runs **Ollama** (`ollama` + `ollama-init` pull); host Ask uses
+`http://127.0.0.1:11434`.
+
+**Knowledge sync:** With `RAG_SCAN_ENABLED=true`, API boot reconciles Postgres
+`rag_documents` with each department Knowledge folder (index new/changed, purge
+deleted), and a watcher keeps the index updated while the process runs. Manual
+`uv run python scripts/index_rag_knowledge.py` remains available for `--force`.
 
 ## Auth & live RBAC
 
@@ -174,7 +196,32 @@ curl -s -X POST http://localhost:8001/revenue-assurance/reconciliation/run \
   -d '{"run_date":"2026-08-10"}'
 ```
 
-4. Download the workbook (RBAC: `revenue_assurance.generate_reports`):
+   The API answers **202** with the run (`status: queued`); a bounded executor in
+   each API worker (`RECON_MAX_CONCURRENT_RUNS`, default 2) picks it up
+   (`status: running`) so a burst of clicks never competes with logins and
+   listings for request threads. The queue lives in the database, not in the
+   worker that answered: any worker with a free slot takes the oldest queued run
+   (checked when a run finishes and every `RECON_QUEUE_POLL_SECONDS`), so four
+   triggers landing on one worker still use every slot in the API and queued
+   runs survive a restart. Poll `GET .../runs/{id}` until the status is
+   `completed`, `failed` or `cancelled`. While `RECON_MAX_QUEUED_RUNS` (default
+   20) runs are queued or running across the API, `POST .../run` answers **429**
+   with `Retry-After`. `POST .../runs/{id}/cancel` cancels a queued run at once
+   and stops a running one at its next checkpoint (status `cancelled`, partial
+   workbook removed). Running runs heartbeat every couple of seconds; one that
+   goes silent for `RECON_RUN_STALE_SECONDS` (worker killed) is marked `failed`
+   on startup and whenever runs are listed, read or triggered, so nothing stays
+   `running` forever. Add `"wait": true` to block for the old synchronous
+   **201** behaviour.
+
+   The SQLAlchemy pool is sized per worker from `DB_POOL_SIZE` /
+   `DB_MAX_OVERFLOW` / `DB_POOL_TIMEOUT` (defaults 10 / 20 / 10 s); keep
+   `workers × (size + overflow)` under Postgres `max_connections`. When a
+   request cannot get a connection within the timeout the API answers **503**
+   with `Retry-After: 5` (one warning in the log, no traceback) — a busy
+   signal, not a fault.
+
+4. Download the workbooks (RBAC: `revenue_assurance.read` / `analyze`):
    `GET /revenue-assurance/reconciliation/runs/{id}/report` — a
    `CASHOUT_RECON_DD_MM_YYYY_run{id}.xlsx` mirroring the real template with
    **live Excel formulas** (recalculated on open): an **Interpay sheet** with
@@ -192,9 +239,21 @@ curl -s -X POST http://localhost:8001/revenue-assurance/reconciliation/run \
    corrected System-Trans-ID join, E24 also counts TCS failed code 100, E38
    stays a static 0 (ACCESS out of scope), and the reverse-check amounts the
    template labeled but never wired go as static values in a clearly-headed
-   column G. There is **no SUMMARY sheet and no OVA balance tracking**
-   (removed by decision). The run's `totals` JSON carries the engine-computed
+   column G. The run's `totals` JSON carries the engine-computed
    numbers keyed by template cell (`C5`, `E8`, ...).
+
+   Each run generates **exactly one** workbook, chosen with `report_kind`
+   (`cashout` default, or `summary` / `status_update`):
+   `GET .../runs/{id}/report` (CASHOUT RECON),
+   `GET .../runs/{id}/reports/summary` (midnight→generation time), or
+   `GET .../runs/{id}/reports/status-update` (full business day). Matching and
+   flags always run; Sheet1 carries the same exception pastes on every kind.
+   Both Summary and Status-update group the merchant block by Merchant Name;
+   Summary pins the OVA cashout block at rows 32–41 and Status-update at 33–42.
+   Opening balances on OVA reports are analyst inputs (0). The BP OVA mini-block
+   carries the template BLUPAY SUMIFS; the BP sheet stays headers-only until
+   BluPay is staged. Rows with a missing timestamp are excluded from OVA source
+   tabs and noted in `totals.warnings`.
 
 ### Matching rules (verified against the real workbook)
 
@@ -246,10 +305,33 @@ docker compose -f deployment/docker/docker-compose.local.yml up --build
 - Run migrations against Compose Postgres from the host (or exec into a one-off
   container) with `DATABASE_URL=postgresql+psycopg://eap:eap@localhost:5432/eap`
 
-## Mock Claude
+## Claude (mock / live)
 
-Unchanged from Phase 1 (`CLAUDE_CLIENT_MODE=mock`). Live Anthropic moved to a
-later phase — the reconciliation engine took the Phase 3 slot and uses no LLM.
+`CLAUDE_CLIENT_MODE` defaults to `mock` (Settings default) so unit tests and CI never
+call Anthropic. The local Docker stack reads the mode from the repo-root `.env`. To route
+Run Ask free-form questions use a **bounded tool-calling agent** (Claude or
+Ollama via `llm` / `ask_llm_default`): tools query Layer-1 flags (including
+amount filters), scan the generated workbook (customer name, min amount,
+identical groups), and search RA policy — so open-ended prompts do not need
+new regex branches. Fast “list which flags…” still returns a Layer-1 table
+with no model. Explain stays a one-shot policy write-up. To route Ask/Explain
+to the real Claude model, set in `.env` (never commit it):
+
+```
+CLAUDE_CLIENT_MODE=live
+ANTHROPIC_API_KEY=sk-ant-...     # required for live
+CLAUDE_MODEL=claude-opus-4-8     # optional, default
+CLAUDE_MAX_TOKENS=4096           # optional, default
+```
+
+then restart the API container so settings and the cached client reload:
+
+```bash
+docker compose -f deployment/docker/docker-compose.local.yml -f frontend/docker/compose.testconsole.yml --env-file .env up -d --force-recreate api
+```
+
+Responses report `claude_mocked: false` in live mode. The reconciliation engine uses
+no LLM in either mode.
 
 ## Lint / test / CI
 

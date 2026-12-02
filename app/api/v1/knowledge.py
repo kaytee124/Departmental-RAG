@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
 
 from app.api.deps import (
     CurrentUser,
@@ -16,9 +18,20 @@ from app.api.deps import (
 )
 from app.auth import department_service, rbac_service
 from app.core.config import Settings
+from app.integrations.llm.ollama import OllamaError
+from app.integrations.mock_s3 import parse_s3_uri
+from app.models.user import User
+from app.rag.artifacts import (
+    artifact_belongs_to,
+    content_type_for,
+    s3_store,
+    store_narrative,
+)
+from app.rag.output_intent import infer_output_kind
+from app.rag.report_export import NarrativeCitation, NarrativeReport
 from app.rag.scope import OutOfScopeQueryError
-from app.rag.service import RAGService
-from app.schemas.agent import AgentQueryResponse, Citation
+from app.rag.service import AskLlm, RAGService
+from app.schemas.agent import AgentQueryResponse, AskArtifactOut, Citation
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
@@ -121,25 +134,33 @@ class KnowledgeAskRequest(BaseModel):
         ...,
         min_length=1,
         description=(
-            "Question for Ask Mode. Retrieval runs first; Claude only sees "
-            "in-scope company passages. Off-topic questions are refused without Claude."
+            "Question for Ask Mode. Retrieval runs first; the chosen LLM only sees "
+            "in-scope company passages. Off-topic questions are refused without an LLM call."
         ),
         examples=["Summarise our leave policy for new hires."],
     )
     top_k: int = Field(
-        default=5,
+        default=8,
         ge=1,
         le=50,
         description="Max passages to retrieve before synthesis (when grounded).",
+    )
+    llm: Literal["ollama", "claude"] = Field(
+        default="ollama",
+        description=(
+            "Answer writer after retrieval. `ollama` (default) uses the local Ask model; "
+            "`claude` uses the configured Claude client (mock or live)."
+        ),
     )
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"query": "Summarise our leave policy for new hires.", "top_k": 5},
+                {"query": "Summarise our leave policy for new hires.", "top_k": 8, "llm": "ollama"},
                 {
                     "query": "Can leave be carried over, and by how many days?",
-                    "top_k": 5,
+                    "top_k": 8,
+                    "llm": "claude",
                 },
             ]
         }
@@ -147,6 +168,8 @@ class KnowledgeAskRequest(BaseModel):
 
 
 def _enforce_rag_department(department: str, user: CurrentUser, db: DbSession) -> list[str]:
+    """404 unless `department` is an active RAG department; 403 unless the user is in it
+    with `{department}.read`. Returns the user's permission keys for retrieval."""
     dept = department_service.get_active_department_by_key(db, department)
     if dept is None or not dept.rag_enabled:
         raise HTTPException(
@@ -161,6 +184,11 @@ def _enforce_rag_department(department: str, user: CurrentUser, db: DbSession) -
             detail=f"Missing permission: {permission_key}",
         )
     return rbac_service.list_permission_keys_for_role(db, user.role_id)
+
+
+def enforce_rag_department(department: str, user: User, db: Session) -> list[str]:
+    """Public entry point for other routers (e.g. `/assistant`); same checks as Ask."""
+    return _enforce_rag_department(department, user, db)
 
 
 @router.post(
@@ -250,6 +278,13 @@ def search_knowledge(
         "(check message text; agent path uses `stop_reason=out_of_scope` internally).\n"
         "4. If in-scope but no documents match, refuses rather than inventing policy.\n\n"
         "**Auth:** same as Search (`{department}` + `{department}.read`).\n\n"
+        "**Plain text or file (Phase 5):** the output format is inferred from the "
+        "wording. Default is plain text in `response`. If the prompt asks for a report "
+        'or document (e.g. *"write this up as a PDF report"*, *"give me a Word '
+        'document"*), the grounded answer is also rendered to a narrative **PDF** or '
+        "**DOCX**: `output_kind` becomes `pdf`/`docx` and `artifact.download_url` points "
+        "at `GET /knowledge/{department}/artifacts/download`. Refusals never produce a "
+        "file.\n\n"
         "Uses `RAGService` for every `rag_enabled` department (including finance "
         "and revenue_assurance). Specialized agents remain on "
         "`POST /agents/{department}/query`."
@@ -257,8 +292,9 @@ def search_knowledge(
     responses={
         200: {
             "description": (
-                "Grounded answer + citations, or a refuse message for out-of-scope / "
-                "no-context questions (Claude not always invoked)."
+                "Grounded answer + citations (plus `artifact` when a PDF/DOCX was "
+                "requested), or a refuse message for out-of-scope / no-context "
+                "questions (Claude not always invoked)."
             )
         },
         401: {"description": "Missing or invalid bearer token."},
@@ -278,24 +314,149 @@ def ask_knowledge(
     permissions = _enforce_rag_department(department, user, db)
     request.state.permission_checked = f"{department}.read"
     request.state.department = department
-    role_name = user.role.name if user.role else None
-    claude_mocked = settings.claude_client_mode == "mock"
-    result = rag.answer(
-        user_id=user.id,
-        department_id=department,
-        query=body.query,
-        permissions=permissions,
-        role_name=role_name,
-        top_k=body.top_k,
-        claude_mocked=claude_mocked,
+    request.state.claude_mocked = (
+        settings.claude_client_mode == "mock" if body.llm == "claude" else False
     )
-    request.state.claude_mocked = claude_mocked
-    return AgentQueryResponse(
+    return answer_knowledge_question(
+        rag,
+        settings,
         department=department,
         query=body.query,
+        top_k=body.top_k,
+        user=user,
+        permissions=permissions,
+        llm=body.llm,
+    )
+
+
+def answer_knowledge_question(
+    rag: RAGService,
+    settings: Settings,
+    *,
+    department: str,
+    query: str,
+    top_k: int,
+    user: User,
+    permissions: list[str],
+    llm: AskLlm | None = None,
+) -> AgentQueryResponse:
+    """Ask Mode pipeline shared by `/knowledge/{d}/ask` and `/assistant` conversations.
+
+    Scope/permission checks happen in the caller (``_enforce_rag_department``);
+    this only retrieves, synthesises and renders an optional PDF/DOCX artifact.
+    """
+    role_name = user.role.name if user.role else None
+    choice: AskLlm = llm or settings.ask_llm_default
+    claude_mocked = settings.claude_client_mode == "mock" if choice == "claude" else False
+    try:
+        result = rag.answer(
+            user_id=user.id,
+            department_id=department,
+            query=query,
+            permissions=permissions,
+            role_name=role_name,
+            top_k=top_k,
+            claude_mocked=claude_mocked,
+            llm=choice,
+        )
+    except OllamaError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    citations = [
+        Citation(source=s.source, snippet=s.snippet, page=s.page, section=s.section)
+        for s in result.sources
+    ]
+
+    output_kind = infer_output_kind(query)
+    artifact: AskArtifactOut | None = None
+    grounded = result.stop_reason not in {"out_of_scope", "no_context"}
+    if output_kind != "text" and grounded:
+        stored = store_narrative(
+            settings,
+            department=department,
+            report=NarrativeReport(
+                title=f"{department.replace('_', ' ').title()} Knowledge Report",
+                department=department,
+                question=query,
+                body=result.answer,
+                citations=[
+                    NarrativeCitation(source=s.source, snippet=s.snippet) for s in result.sources
+                ],
+                model=result.model,
+            ),
+            kind=output_kind,
+            stem_hint=f"{department}_ask",
+        )
+        artifact = AskArtifactOut(
+            filename=stored.filename,
+            content_type=stored.content_type,
+            s3_path=stored.s3_path,
+            download_url=stored.download_url,
+        )
+    elif output_kind != "text":
+        output_kind = "text"
+
+    return AgentQueryResponse(
+        department=department,
+        query=query,
         response=result.answer,
-        citations=[Citation(source=s.source, snippet=s.snippet) for s in result.sources],
+        citations=citations,
         model=result.model,
         stop_reason=result.stop_reason,
         claude_mocked=claude_mocked,
+        output_kind=output_kind,
+        artifact=artifact,
     )
+
+
+@router.get(
+    "/{department}/artifacts/download",
+    summary="Download a narrative Ask artifact (PDF / DOCX)",
+    description=(
+        "Streams a PDF or DOCX produced by **Ask** (or by RA ask/explain on a run). "
+        "The JWT department must equal `{department}` and hold `{department}.read`; "
+        "the path must belong to this department's artifact namespace."
+    ),
+    responses={
+        200: {
+            "content": {
+                "application/pdf": {"schema": {"type": "string", "format": "binary"}},
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                    "schema": {"type": "string", "format": "binary"}
+                },
+            },
+            "description": "Narrative report file",
+        },
+        400: {"description": "Malformed S3 path"},
+        401: {"description": "Not authenticated"},
+        403: {"description": "Department mismatch, missing permission, or foreign artifact"},
+        404: {"description": "Artifact not found"},
+    },
+)
+def download_knowledge_artifact(
+    department: DepartmentPath,
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+    settings: AppSettings,
+    path: Annotated[str, Query(description="Full mock S3 URI returned in `artifact.s3_path`")],
+) -> FileResponse:
+    _enforce_rag_department(department, user, db)
+    request.state.permission_checked = f"{department}.read"
+    request.state.department = department
+    try:
+        parse_s3_uri(path)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if not artifact_belongs_to(department, path, settings):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Artifact does not belong to this department",
+        )
+    try:
+        local = s3_store(settings).local_path(path)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return FileResponse(local, media_type=content_type_for(local.name), filename=local.name)

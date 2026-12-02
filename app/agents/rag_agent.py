@@ -51,7 +51,12 @@ class RAGAgent(Agent):
         user_id: int | None = None,
         permissions: list[str] | None = None,
         role_name: str | None = None,
+        llm: str | None = None,
+        top_k: int | None = None,
     ) -> AgentQueryResponse:
+        from app.rag.service import AskLlm
+
+        choice: AskLlm | None = llm if llm in ("ollama", "claude") else None
         result = self._rag.answer(
             user_id=user_id or 0,
             department_id=self.department_key(),
@@ -60,13 +65,20 @@ class RAGAgent(Agent):
             role_name=role_name,
             system_prompt=self.system_prompt,
             claude_mocked=claude_mocked,
+            llm=choice,
+            top_k=top_k,
         )
+        selected = choice or self._rag.ask_llm_default
+        writer_mocked = claude_mocked if selected == "claude" else False
         return AgentQueryResponse(
             department=self.department_key(),
             query=query,
             response=result.answer,
-            citations=[Citation(source=s.source, snippet=s.snippet) for s in result.sources],
+            citations=[
+                Citation(source=s.source, snippet=s.snippet, page=s.page, section=s.section)
+                for s in result.sources
+            ],
             model=result.model,
             stop_reason=result.stop_reason,
-            claude_mocked=claude_mocked,
+            claude_mocked=writer_mocked,
         )

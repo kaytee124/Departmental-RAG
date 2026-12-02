@@ -27,7 +27,11 @@ from app.revenue_assurance.schemas import SourceKey
 
 from tests.fixtures.reconciliation.builders import (
     EP_REMIT_HEADERS,
+    GHIPSS_HEADERS,
+    GHIPSS_ROWS,
     INTERPUSH_HEADERS,
+    NOV_GHIPSS_HEADERS,
+    NOV_GHIPSS_ROWS,
     write_xlsx,
 )
 
@@ -66,6 +70,13 @@ def test_extract_business_date_shapes():
     assert extract_business_date("Vodafone_20260805.xls") == date(2026, 8, 5)
     # Interpay range exports are month-first: 08_05_2026_to_... is 5 Aug, not 8 May.
     assert extract_business_date("Interpay 08_05_2026_to_08_05_2026 (6).xlsx") == date(2026, 8, 5)
+    # Generation timestamps (YYYYMMDDHHMMSS) and trailing _HHMMSS still yield the date part.
+    assert extract_business_date("Voda_20261105220321.xlsx") == date(2026, 11, 5)
+    assert extract_business_date("GHIPPSS20261105_200253.xlsx") == date(2026, 11, 5)
+    assert extract_business_date("300473_tcs_20261105.xlsx") == date(2026, 11, 5)
+    # Single-digit day/month dot dates (batch folder names typed by hand).
+    assert extract_business_date("recon 6.11.2026.xlsx") == date(2026, 11, 6)
+    assert extract_business_date("06.11.2026") == date(2026, 11, 6)
     assert extract_business_date("nodate.xlsx") is None
 
 
@@ -80,6 +91,63 @@ def test_scan_incoming_latest_file_wins_and_ignores_junk(tmp_path):
     staged = scan_incoming(tmp_path, PATTERNS)
     assert set(staged) == {date(2026, 8, 10)}
     assert staged[date(2026, 8, 10)] == {SourceKey.TCS: newer}
+
+
+def _touch(path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"x")
+    return path
+
+
+def test_scan_incoming_batch_folder_named_by_date_overrides_file_dates(tmp_path):
+    # Real 06.11.2026 drop: exports are stamped 5 Nov (after-midnight generation),
+    # Voda carries a 14-digit timestamp, yet the whole folder is one business date.
+    batch = tmp_path / "06.11.2026"
+    interpay = _touch(batch / "Interpay 11_05_2026_to_11_05_2026.xlsx")
+    ghipss = _touch(batch / "GHIPPSS20261105_200253.xlsx")
+    voda = _touch(batch / "Voda_20261105220321.xlsx")
+    tcs = _touch(batch / "300473_tcs_20261105.xlsx")
+    interpush = _touch(batch / "Interpush 2026-11-05_2026-11-05.csv")
+    _touch(batch / "notes.txt")
+
+    staged = scan_incoming(tmp_path, PATTERNS)
+    assert set(staged) == {date(2026, 11, 6)}
+    assert staged[date(2026, 11, 6)] == {
+        SourceKey.INTERPAY: interpay,
+        SourceKey.GHIPSS: ghipss,
+        SourceKey.EP_VODA: voda,
+        SourceKey.TCS: tcs,
+        SourceKey.INTERPUSH: interpush,
+    }
+
+
+def test_scan_incoming_batch_folder_without_date_uses_interpay_date(tmp_path):
+    batch = tmp_path / "batch"
+    interpay = _touch(batch / "Interpay 08_17_2026_to_08_17_2026 (3).xlsx")
+    ghipss = _touch(batch / "GHIPPSS20260818_084536.xlsx")
+    airtel = _touch(batch / "AIRTELTIGO.xlsx")  # no date at all
+
+    staged = scan_incoming(tmp_path, PATTERNS)
+    assert set(staged) == {date(2026, 8, 17)}
+    assert staged[date(2026, 8, 17)] == {
+        SourceKey.INTERPAY: interpay,
+        SourceKey.GHIPSS: ghipss,
+        SourceKey.AR_AIRTELTIGO: airtel,
+    }
+
+
+def test_scan_incoming_batch_folders_and_loose_files_coexist(tmp_path):
+    loose = _touch(tmp_path / "tcs_10_08_2026.xlsx")
+    batched = _touch(tmp_path / "11.08.2026" / "tcs_20260811.xlsx")
+    (tmp_path / ".hidden").mkdir()
+    _touch(tmp_path / ".hidden" / "tcs_12_08_2026.xlsx")
+    (tmp_path / "empty_batch").mkdir()
+
+    staged = scan_incoming(tmp_path, PATTERNS)
+    assert staged == {
+        date(2026, 8, 10): {SourceKey.TCS: loose},
+        date(2026, 8, 11): {SourceKey.TCS: batched},
+    }
 
 
 def test_per_source_date_formats():
@@ -114,6 +182,26 @@ def test_ep_remit_parser_reads_misspelled_ternal_id_header(tmp_path):
     assert rows[0].key == "EPR-1"
     assert rows[0].status == "success"
     assert rows[0].amount == to_decimal(-12.5)
+
+
+def test_ghipss_parser_accepts_november_column_names(tmp_path):
+    # 06.11.2026 export: FI Code / FI Name / Amount ("2,500.00" text) instead of
+    # Institution Code / Institution Name / Transaction Amount.
+    path = write_xlsx(
+        tmp_path / "GHIPPSS20261105_200253.xlsx",
+        NOV_GHIPSS_HEADERS,
+        NOV_GHIPSS_ROWS,
+    )
+    rows = ghipss.parse(path)
+    assert [row.key for row in rows] == ["9006", "9011", "7777"]
+    assert [row.amount for row in rows] == [to_decimal(10), to_decimal(5), to_decimal(3)]
+    # August names still work unchanged.
+    august = write_xlsx(tmp_path / "ghipss_10.08.2026.xlsx", GHIPSS_HEADERS, GHIPSS_ROWS)
+    assert [row.amount for row in ghipss.parse(august)] == [row.amount for row in rows]
+
+
+def test_interpush_parser_parses_november_csv_date_without_seconds():
+    assert interpush.parse_export_date("05/11/2026 19:59") == datetime(2026, 11, 5, 19, 59)
 
 
 def test_interpush_parser_key_from_unnamed_column_with_br_fallback(tmp_path):

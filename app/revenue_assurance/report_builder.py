@@ -32,6 +32,7 @@ from __future__ import annotations
 import os
 import tempfile
 import zipfile
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -62,6 +63,7 @@ from app.revenue_assurance.parsers import (
 )
 from app.revenue_assurance.parsers.base import (
     display_header,
+    first_value,
     get_value,
     is_synthetic_header,
     synthetic_header,
@@ -109,6 +111,7 @@ _SHEET1_BLOCK_ORDER: tuple[SourceKey, ...] = (
 )
 _FLAG_REMARK_LABEL: dict[FlagType, str] = {
     FlagType.DUPLICATE: "Duplicates",
+    FlagType.CONFLICT_AT_GATEWAY: "Conflict at gateway in IP",
 }
 
 # (display header, raw lookup keys). Amount header is tagged in _SHEET1_AMOUNT_HEADER.
@@ -218,6 +221,21 @@ _XML_V = f"{{{_SHEET_MAIN_NS}}}v"
 REMARKS_COLUMN = "REMARKS"
 EMPTY_SOURCE_NOTE = "No transactions for this source on the run date"
 
+# Cancellation hook: called before each sheet and every CANCEL_CHECK_ROWS data
+# rows. Raising from it aborts the build (the runner removes the partial file).
+CancelCheck = Callable[[], None]
+CANCEL_CHECK_ROWS = 2000
+
+
+def _no_cancel() -> None:
+    return None
+
+
+def _row_check(check: CancelCheck, row_idx: int) -> None:
+    if row_idx % CANCEL_CHECK_ROWS == 0:
+        check()
+
+
 INTERPAY_CHECK_COLUMNS: tuple[tuple[str, SourceKey], ...] = (
     ("check 2-interpush", SourceKey.INTERPUSH),
     ("interpush", SourceKey.INTERPUSH),
@@ -288,6 +306,38 @@ GHIPSS_TEMPLATE_HEADERS: tuple[str, ...] = (
     "Transaction Date",
     "Business Date",
 )
+
+# Template header -> raw-export aliases, per source. The template column names
+# (and therefore the formula letters) stay fixed while exports rename columns.
+TEMPLATE_HEADER_ALIASES: dict[SourceKey, dict[str, tuple[str, ...]]] = {
+    SourceKey.GHIPSS: ghipss.HEADER_ALIASES,
+    SourceKey.AR_AIRTELTIGO: ar_airteltigo.HEADER_ALIASES,
+}
+
+
+def _template_keys(source: SourceKey, header: str) -> tuple[str, ...]:
+    return TEMPLATE_HEADER_ALIASES.get(source, {}).get(header, (header,))
+
+
+def _template_value(source: SourceKey, header: str, raw: dict[str, Any]) -> Any:
+    """Cell value for a template-named column, resolving header aliases.
+
+    AR ``service_type`` is written as the normalised token in the analyst
+    file's upper-case style (``CASHIN`` / ``MERCHPAY`` / ``ROLLBACK``) so the
+    E34 SUMIFS criteria match both export spellings ("CASHIN" and "Cash in").
+    """
+    if source is SourceKey.AR_AIRTELTIGO and header == ar_airteltigo.SERVICE_TYPE_HEADER:
+        token = ar_airteltigo.service_type(raw)
+        return token.upper() if token else token
+    return _coerce_cell(header, first_value(raw, _template_keys(source, header)))
+
+
+def _template_raw(
+    source: SourceKey, headers: tuple[str, ...], raw: dict[str, Any]
+) -> dict[str, Any]:
+    """Re-key a raw export row onto the template headers (for Sheet1 pastes)."""
+    return {header: _template_value(source, header, raw) for header in headers}
+
 
 TCS_TEMPLATE_HEADERS: tuple[str, ...] = (
     "Reference Number",
@@ -415,6 +465,7 @@ _NUMERIC_HEADERS: frozenset[str] = frozenset(
 STATIC_RECON_CELLS: frozenset[str] = frozenset({"C20", "E38"})
 
 RECON_TITLE_PREFIX = "SUMMARY FOR RECONCILIATION (GHIPSS, MTN, AIRTELTIGO AND TELECEL)"
+RECON_WEEKLY_TITLE_PREFIX = "WEEKLY " + RECON_TITLE_PREFIX
 RECON_LABELS: dict[str, str] = {
     "B5": "Total transaction on Interpay ",
     "B7": "INTERPUSH",
@@ -534,12 +585,21 @@ def _check_cache_letters(source: SourceKey) -> tuple[str, ...]:
     return tuple(letters)
 
 
-def _recon_formulas() -> dict[str, str]:
-    """Template-letter SUMIFS/SUM texts, verbatim except documented extras."""
-    return {
+def _recon_formulas(*, weekly: bool = False) -> dict[str, str]:
+    """Template-letter SUMIFS/SUM texts, verbatim except documented extras.
+
+    Extras: C5 also accepts the ``CONFLICTATGW`` spelling Interpay now emits.
+    Weekly: Interpay conflict rows labelled GHIPSS (OVA Name, column AA) drop
+    out of C5 and E17 counts GHIPSS success only.
+    """
+    conflict_scope = ',Interpay!AA:AA,"<>GHIPSS"' if weekly else ""
+    formulas = {
         "C5": (
             '=SUMIFS(Interpay!R:R,Interpay!W:W,"paid",Interpay!X:X,"success")'
-            '+SUMIFS(Interpay!R:R,Interpay!W:W,"un-paid",Interpay!X:X,"conflict at gateway")'
+            '+SUMIFS(Interpay!R:R,Interpay!W:W,"un-paid",Interpay!X:X,"conflict at gateway"'
+            f"{conflict_scope})"
+            '+SUMIFS(Interpay!R:R,Interpay!W:W,"un-paid",Interpay!X:X,"conflictatgw"'
+            f"{conflict_scope})"
         ),
         "E8": (
             '=-1*SUMIFS(Interpush!AX:AX,Interpush!E:E,"successful",'
@@ -584,6 +644,9 @@ def _recon_formulas() -> dict[str, str]:
         "C40": "=C39-E39",
         "E40": "=E39-C39",
     }
+    if weekly:
+        formulas["E17"] = '=SUMIFS(GHIPSS!F:F,GHIPSS!I:I,"success")'
+    return formulas
 
 
 def _visible_rows(source: SourceKey, rows: list[CounterpartyRow]) -> list[CounterpartyRow]:
@@ -599,39 +662,77 @@ def _has_blank_col_c(headers: list[str]) -> bool:
     return len(headers) >= 3 and is_synthetic_header(headers[2])
 
 
+_TRANSFER_LEAD_HEADERS = ("Date", "Status", "Type")  # template columns D, E, F
+
+
+def _find_header(headers: list[str], name: str) -> str | None:
+    wanted = name.strip().lower()
+    return next(
+        (h for h in headers if (display_header(h) or "").strip().lower() == wanted),
+        None,
+    )
+
+
 def _transfer_layout(source: SourceKey, rows: list[CounterpartyRow]) -> list[str]:
-    """Insert unnamed col C when missing and pin Amount at AX (col 50)."""
+    """Template transfer-sheet layout, built by header NAME rather than raw position.
+
+    A=Id, B=External id, C=join key (Interpush: the unnamed raw column C when the
+    export has one, else a blank column filled from the derived key), D=Date,
+    E=Status, F=Type, then the remaining named raw columns in export order, with
+    Amount pinned at AX and Currency at AY so the Reconciliation SUMIFS and the
+    check-column formulas keep their template letters.
+
+    Exports drift: the 17.08 Interpush CSV had no unnamed column, the 06.11 one has
+    two (C = trans id, D = empty). Positional handling put Status/Type one column
+    right and the SUMIFS summed nothing; naming the lead columns makes both shapes
+    land on the template.
+    """
+    key_name = None if source is SourceKey.INTERPUSH else JOIN_SPECS[source].counterparty_key_header
     if not rows:
-        key = None if source is SourceKey.INTERPUSH else JOIN_SPECS[source].counterparty_key_header
         headers = [synthetic_header(i) for i in range(1, TRANSFER_SHEET_WIDTH + 1)]
         headers[0] = "Id"
         headers[1] = "External id"
-        headers[2] = key if key else synthetic_header(3)
-        headers[3] = "Date"
-        headers[4] = "Status"
-        headers[5] = "Type"
+        headers[2] = key_name if key_name else synthetic_header(3)
+        headers[3], headers[4], headers[5] = _TRANSFER_LEAD_HEADERS
         headers[AMOUNT_COL_INDEX - 1] = "Amount"
         return headers
 
-    headers = list(rows[0].raw.keys())
-    if source is SourceKey.INTERPUSH and not _has_blank_col_c(headers):
-        headers = [headers[0], headers[1], synthetic_header(3), *headers[2:]]
-    amount_at = next(
-        (i for i, header in enumerate(headers) if display_header(header) == "Amount"),
-        None,
-    )
-    if amount_at is None:
-        return headers
-    currency = None
-    if amount_at + 1 < len(headers) and display_header(headers[amount_at + 1]) == "Currency":
-        currency = headers[amount_at + 1]
-    before = headers[:amount_at]
-    amount_header = headers[amount_at]
+    raw_headers = list(rows[0].raw.keys())
+    lead: list[str] = [
+        _find_header(raw_headers, "Id") or synthetic_header(1),
+        _find_header(raw_headers, "External id") or synthetic_header(2),
+    ]
+    if source is SourceKey.INTERPUSH:
+        lead.append(raw_headers[2] if _has_blank_col_c(raw_headers) else synthetic_header(3))
+    else:
+        lead.append(_find_header(raw_headers, key_name or "") or synthetic_header(3))
+    for name in _TRANSFER_LEAD_HEADERS:
+        lead.append(_find_header(raw_headers, name) or synthetic_header(len(lead) + 1))
+
+    used = set(lead)
+    amount_header = _find_header(raw_headers, "Amount")
+    currency_header: str | None = None
+    if amount_header is not None:
+        amount_at = raw_headers.index(amount_header)
+        if amount_at + 1 < len(raw_headers) and (
+            (display_header(raw_headers[amount_at + 1]) or "").strip().lower() == "currency"
+        ):
+            currency_header = raw_headers[amount_at + 1]
+    used.update(h for h in (amount_header, currency_header) if h is not None)
+
+    # Remaining named columns in export order; other blank-header columns are dropped.
+    rest = [h for h in raw_headers if h not in used and display_header(h) is not None]
+    if amount_header is None:
+        return [*lead, *rest]
+
+    before = [*lead, *rest]
     while len(before) < AMOUNT_COL_INDEX - 1:
         before.append(synthetic_header(len(before) + 1))
     before = before[: AMOUNT_COL_INDEX - 1]
     layout = [*before, amount_header]
-    layout.append(currency if currency is not None else synthetic_header(TRANSFER_SHEET_WIDTH))
+    layout.append(
+        currency_header if currency_header is not None else synthetic_header(TRANSFER_SHEET_WIDTH)
+    )
     return layout[:TRANSFER_SHEET_WIDTH]
 
 
@@ -928,7 +1029,7 @@ def _sheet1_cols_for(source: SourceKey | None) -> tuple[tuple[str, tuple[str, ..
         SourceKey.TCS: TCS_TEMPLATE_HEADERS,
         SourceKey.AR_AIRTELTIGO: AR_TEMPLATE_HEADERS,
     }
-    return tuple((header, (header,)) for header in templates[source])
+    return tuple((header, _template_keys(source, header)) for header in templates[source])
 
 
 def _sheet1_raw_value(raw: dict[str, Any], keys: tuple[str, ...]) -> Any:
@@ -1026,6 +1127,7 @@ def _write_flags_sheet(
     flags: list[FlagRecord],
     interpay_rows: list[InterpayRow],
     outcomes: dict[SourceKey, SourceMatchOutcome],
+    check: CancelCheck = _no_cancel,
 ) -> None:
     """Analyst Sheet1: stacked native source-row pastes with a REMARKS column.
 
@@ -1050,9 +1152,11 @@ def _write_flags_sheet(
         outcome = outcomes.get(source)
         if outcome is None or not outcome.row_flags:
             continue
+        check()
         lookup = {row.row_number: row for row in outcome.rows}
         items: list[tuple[dict[str, Any], str]] = []
-        for row_number in sorted(outcome.row_flags):
+        for position, row_number in enumerate(sorted(outcome.row_flags)):
+            _row_check(check, position + 1)
             row = lookup.get(row_number)
             flag_types = list(outcome.row_flags.get(row_number) or [])
             if row is None or not flag_types:
@@ -1069,7 +1173,10 @@ def _write_flags_sheet(
                 ]
             if not flag_types:
                 continue
-            items.append((row.raw, _sheet1_remarks(flag_types, records)))
+            raw = row.raw
+            if source is SourceKey.AR_AIRTELTIGO:
+                raw = _template_raw(source, AR_TEMPLATE_HEADERS, raw)
+            items.append((raw, _sheet1_remarks(flag_types, records)))
         if not items:
             continue
         next_row = _write_sheet1_block(
@@ -1082,6 +1189,7 @@ def _write_flags_sheet(
 
     interpay_grouped = _group_interpay_flags(flags)
     if interpay_grouped:
+        check()
         ip_lookup = {row.row_number: row for row in interpay_rows}
         items = []
         for row_number in sorted(interpay_grouped):
@@ -1112,34 +1220,46 @@ def build_report(
     outcomes: dict[SourceKey, SourceMatchOutcome],
     lines: ReconLines,
     flags: list[FlagRecord] | None = None,
+    weekly: bool = False,
+    check_cancel: CancelCheck | None = None,
 ) -> None:
+    check = check_cancel or _no_cancel
     workbook = Workbook()
     default_sheet = workbook.active
     if default_sheet is not None:
         workbook.remove(default_sheet)
     workbook.calculation.fullCalcOnLoad = True
 
-    _write_interpay_sheet(workbook, interpay_rows)
+    check()
+    _write_interpay_sheet(workbook, interpay_rows, check)
     for source in COUNTERPARTY_SOURCES:
-        _write_source_sheet(workbook, source, outcomes.get(source))
-    _write_reconciliation_sheet(workbook, run_date, lines)
+        check()
+        _write_source_sheet(workbook, source, outcomes.get(source), check)
+    check()
+    _write_reconciliation_sheet(workbook, run_date, lines, weekly=weekly)
+    check()
     _write_flags_sheet(
         workbook,
         lines=lines,
         flags=flags or [],
         interpay_rows=interpay_rows,
         outcomes=outcomes,
+        check=check,
     )
 
     recon_sheet = workbook[RECONCILIATION_SHEET_NAME]
     workbook.active = workbook.index(recon_sheet)
 
+    check()
     path.parent.mkdir(parents=True, exist_ok=True)
     workbook.save(path)
+    check()
     _inject_formula_caches(path, lines, outcomes)
 
 
-def _write_interpay_sheet(workbook: Workbook, interpay_rows: list[InterpayRow]) -> None:
+def _write_interpay_sheet(
+    workbook: Workbook, interpay_rows: list[InterpayRow], check: CancelCheck = _no_cancel
+) -> None:
     sheet = workbook.create_sheet(INTERPAY_SHEET_NAME)
     check_headers = [header for header, _ in INTERPAY_CHECK_COLUMNS]
     sheet.append([*INTERPAY_TEMPLATE_HEADERS, *check_headers])
@@ -1150,6 +1270,7 @@ def _write_interpay_sheet(workbook: Workbook, interpay_rows: list[InterpayRow]) 
         return
     for offset, row in enumerate(interpay_rows):
         row_idx = offset + 2
+        _row_check(check, row_idx)
         sheet.append(
             [
                 *_mapped_values(INTERPAY_TEMPLATE_HEADERS, row.raw),
@@ -1160,7 +1281,10 @@ def _write_interpay_sheet(workbook: Workbook, interpay_rows: list[InterpayRow]) 
 
 
 def _write_source_sheet(
-    workbook: Workbook, source: SourceKey, outcome: SourceMatchOutcome | None
+    workbook: Workbook,
+    source: SourceKey,
+    outcome: SourceMatchOutcome | None,
+    check: CancelCheck = _no_cancel,
 ) -> None:
     sheet = workbook.create_sheet(SHEET_NAMES[source])
     rows = _visible_rows(source, outcome.rows if outcome else [])
@@ -1179,6 +1303,7 @@ def _write_source_sheet(
         key_header = synthetic_header(3) if source is SourceKey.INTERPUSH else data_headers[2]
         for offset, row in enumerate(rows):
             row_idx = offset + 2
+            _row_check(check, row_idx)
             values = []
             for header in data_headers:
                 if header == key_header and source is SourceKey.INTERPUSH:
@@ -1207,13 +1332,14 @@ def _write_source_sheet(
         return
     for offset, row in enumerate(rows):
         row_idx = offset + 2
+        _row_check(check, row_idx)
         values = []
         for header in data_headers:
             if source is SourceKey.EP_VODA and header == "Reference":
                 raw_val = get_value(row.raw, header)
                 values.append(_as_formula_number(raw_val if raw_val not in (None, "") else row.key))
             else:
-                values.append(_coerce_cell(header, get_value(row.raw, header)))
+                values.append(_template_value(source, header, row.raw))
         checks = _source_check_formulas(source, row_idx)
         if extra_tail:
             remark = ", ".join(f.value for f in outcome.row_flags.get(row.row_number, []))
@@ -1223,10 +1349,13 @@ def _write_source_sheet(
     _polish_source_sheet(sheet, source)
 
 
-def _write_reconciliation_sheet(workbook: Workbook, run_date: date, lines: ReconLines) -> None:
+def _write_reconciliation_sheet(
+    workbook: Workbook, run_date: date, lines: ReconLines, *, weekly: bool = False
+) -> None:
     sheet: Worksheet = workbook.create_sheet(RECONCILIATION_SHEET_NAME)
 
-    sheet["B2"].value = f"{RECON_TITLE_PREFIX} {run_date:%d.%m.%Y}"
+    title = RECON_WEEKLY_TITLE_PREFIX if weekly else RECON_TITLE_PREFIX
+    sheet["B2"].value = f"{title} {run_date:%d.%m.%Y}"
     sheet["B4"].value = "DESCRIPTION"
     sheet["C4"].value = "AMOUNT in INTERPAY"
     sheet["E4"].value = "AMOUNT in OVA"
@@ -1237,7 +1366,7 @@ def _write_reconciliation_sheet(workbook: Workbook, run_date: date, lines: Recon
     sheet["C20"].value = lines.ghipss_missing_in_ip
     sheet["E38"].value = lines.access_bat
 
-    for coordinate, formula in _recon_formulas().items():
+    for coordinate, formula in _recon_formulas(weekly=weekly).items():
         sheet[coordinate].value = formula
 
     for coordinate, label in RECON_SIGNOFF.items():
