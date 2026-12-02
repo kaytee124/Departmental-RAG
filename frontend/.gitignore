@@ -10,4 +10,6 @@ uploads/*
 !uploads/mock_s3
 uploads/*/*
 !uploads/*/.gitkeep
+# mock S3 staging stays local only (overrides the .gitkeep exception above)
+uploads/mock_s3/
 .cache/
